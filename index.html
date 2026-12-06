@@ -1,0 +1,1472 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>MP3プレイヤー</title>
+    <style>
+      :root {
+        --bg: #f4f4f1;
+        --surface: #ffffff;
+        --surface-2: #ececea;
+        --ink: #1d1f22;
+        --ink-2: #5b5f66;
+        --line: #d9d9d3;
+        --accent: #b45309;
+        --accent-ink: #ffffff;
+        --accent-soft: #fdf0dd;
+        --ok: #157347;
+        --warn: #9a3412;
+        --bar-bg: #ffffff;
+        --shadow: 0 8px 28px rgba(20, 20, 20, 0.14);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #131518;
+          --surface: #1d2024;
+          --surface-2: #26292f;
+          --ink: #eceef0;
+          --ink-2: #a4aab2;
+          --line: #34383f;
+          --accent: #f0a832;
+          --accent-ink: #1d1607;
+          --accent-soft: #2e2410;
+          --ok: #4cc38a;
+          --warn: #f2a183;
+          --bar-bg: #1d2024;
+          --shadow: 0 8px 28px rgba(0, 0, 0, 0.5);
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic UI", "Yu Gothic", "Noto Sans JP", system-ui, sans-serif;
+        line-height: 1.55;
+        padding-bottom: 196px;
+      }
+      main { max-width: 720px; margin: 0 auto; padding: 20px 16px 8px; }
+      button, select, input[type="range"] { font: inherit; }
+      button { cursor: pointer; }
+
+      h1 { font-size: 1.35rem; margin: 0 0 4px; letter-spacing: 0.01em; }
+      .lead { color: var(--ink-2); font-size: 0.92rem; margin: 0 0 14px; }
+
+      details.why {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 4px 14px;
+        margin-bottom: 18px;
+      }
+      details.why summary {
+        min-height: 2.4rem;
+        display: flex;
+        align-items: center;
+        font-weight: 700;
+        font-size: 0.95rem;
+        cursor: pointer;
+      }
+      details.why p { font-size: 0.88rem; color: var(--ink-2); margin: 0 0 10px; }
+      details.why p strong { color: var(--ink); }
+
+      /* Mode tabs */
+      .tabs {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+        background: var(--surface-2);
+        border-radius: 12px;
+        padding: 6px;
+        margin-bottom: 16px;
+      }
+      .tabs button {
+        min-height: 3rem;
+        border: 0;
+        border-radius: 8px;
+        background: transparent;
+        color: var(--ink-2);
+        font-weight: 700;
+        font-size: 0.98rem;
+        padding: 6px 4px;
+      }
+      .tabs button[aria-pressed="true"] {
+        background: var(--surface);
+        color: var(--ink);
+        box-shadow: 0 1px 6px rgba(0,0,0,0.12);
+      }
+      .tabs button small { display: block; font-weight: 400; font-size: 0.72rem; color: var(--ink-2); }
+      .tabs button[aria-pressed="true"] small { color: var(--accent); }
+
+      /* Drop zone */
+      .drop {
+        border: 2px dashed var(--line);
+        border-radius: 14px;
+        background: var(--surface);
+        padding: 22px 16px;
+        text-align: center;
+        margin-bottom: 18px;
+        transition: border-color .15s, background .15s;
+      }
+      .drop.drag { border-color: var(--accent); background: var(--accent-soft); }
+      .drop p { margin: 0 0 12px; color: var(--ink-2); font-size: 0.9rem; }
+      .btn-add {
+        min-height: 3rem;
+        padding: 10px 26px;
+        border: 0;
+        border-radius: 999px;
+        background: var(--accent);
+        color: var(--accent-ink);
+        font-weight: 700;
+        font-size: 1rem;
+      }
+      .drop .fine { font-size: 0.78rem; margin: 12px 0 0; }
+
+      /* Section heads */
+      .sec-head {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 10px;
+        margin: 20px 0 8px;
+      }
+      .sec-head h2 { font-size: 1.02rem; margin: 0; }
+      .sec-head .meta { color: var(--ink-2); font-size: 0.82rem; font-variant-numeric: tabular-nums; }
+      .btn-clear {
+        min-height: 2.3rem;
+        padding: 4px 12px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--surface);
+        color: var(--ink-2);
+        font-size: 0.82rem;
+      }
+
+      /* Track list */
+      ol.tracks { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+      ol.tracks li {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 8px 8px 8px 12px;
+      }
+      ol.tracks li.playing { border-color: var(--accent); background: var(--accent-soft); }
+      ol.tracks li.error { opacity: 0.65; }
+      .t-main { flex: 1 1 auto; min-width: 0; text-align: left; background: none; border: 0; padding: 6px 2px; color: inherit; }
+      .t-name { display: block; font-size: 0.92rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .t-sub { display: block; font-size: 0.76rem; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+      .t-sub .err { color: var(--warn); }
+      .icon-btn {
+        flex: 0 0 auto;
+        width: 2.4rem; height: 2.4rem;
+        min-height: 2.4rem;
+        display: inline-flex; align-items: center; justify-content: center;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--surface);
+        color: var(--ink-2);
+        font-size: 0.9rem;
+      }
+      .icon-btn:disabled { opacity: 0.35; cursor: default; }
+      .icon-btn.danger { color: var(--warn); }
+      .empty {
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: var(--surface);
+        color: var(--ink-2);
+        padding: 18px 14px;
+        font-size: 0.9rem;
+        text-align: center;
+      }
+
+      /* Merge panel */
+      .panel {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 16px;
+        margin-top: 18px;
+      }
+      .panel h2 { font-size: 1.02rem; margin: 0 0 6px; }
+      .panel p { font-size: 0.88rem; color: var(--ink-2); margin: 0 0 12px; }
+      .btn-build {
+        width: 100%;
+        min-height: 3.2rem;
+        border: 0;
+        border-radius: 10px;
+        background: var(--accent);
+        color: var(--accent-ink);
+        font-weight: 700;
+        font-size: 1.02rem;
+        padding: 10px;
+      }
+      .btn-build:disabled { opacity: 0.5; cursor: default; }
+      .progress-wrap { margin-top: 12px; display: none; }
+      .progress-wrap.on { display: block; }
+      .progress-track { height: 10px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+      .progress-fill { height: 100%; width: 0%; background: var(--accent); border-radius: 999px; transition: width .2s; }
+      .progress-label { font-size: 0.82rem; color: var(--ink-2); margin-top: 6px; font-variant-numeric: tabular-nums; }
+      .merged-info { display: none; margin-top: 14px; }
+      .merged-info.on { display: block; }
+      .merged-stats { font-size: 0.9rem; margin-bottom: 10px; font-variant-numeric: tabular-nums; }
+      .merged-stats .ok { color: var(--ok); font-weight: 700; }
+      .stale-note { display: none; font-size: 0.84rem; color: var(--warn); margin-bottom: 10px; }
+      .stale-note.on { display: block; }
+      .btn-download {
+        display: inline-flex; align-items: center; justify-content: center;
+        min-height: 2.8rem;
+        padding: 8px 18px;
+        border: 1px solid var(--accent);
+        border-radius: 10px;
+        color: var(--accent);
+        font-weight: 700;
+        text-decoration: none;
+        font-size: 0.92rem;
+        margin-bottom: 6px;
+        background: var(--surface);
+      }
+      .save-hint { font-size: 0.8rem; color: var(--ink-2); margin: 0 0 8px; }
+      ol.chapters { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+      ol.chapters li button {
+        width: 100%;
+        display: flex; gap: 10px; align-items: baseline;
+        text-align: left;
+        background: var(--surface-2);
+        border: 1px solid transparent;
+        border-radius: 8px;
+        padding: 9px 12px;
+        min-height: 2.6rem;
+        color: inherit;
+      }
+      ol.chapters li.current button { border-color: var(--accent); background: var(--accent-soft); }
+      .ch-time { font-variant-numeric: tabular-nums; color: var(--accent); font-weight: 700; font-size: 0.84rem; flex: 0 0 auto; }
+      .ch-name { font-size: 0.9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+      .status {
+        min-height: 1.4em;
+        font-size: 0.85rem;
+        color: var(--ink-2);
+        margin: 14px 2px 0;
+      }
+      .status.warn { color: var(--warn); }
+
+      /* Player bar */
+      .playerbar {
+        position: fixed;
+        left: 0; right: 0; bottom: 0;
+        background: var(--bar-bg);
+        border-top: 1px solid var(--line);
+        box-shadow: var(--shadow);
+        padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+        z-index: 20;
+      }
+      .playerbar .inner { max-width: 720px; margin: 0 auto; }
+      .np { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+      .np-title { font-weight: 700; font-size: 0.95rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1 1 auto; }
+      .np-count { color: var(--ink-2); font-size: 0.78rem; font-variant-numeric: tabular-nums; flex: 0 0 auto; }
+      .seek-row { display: flex; align-items: center; gap: 10px; margin-top: 6px; }
+      .seek-row .time { font-size: 0.78rem; color: var(--ink-2); font-variant-numeric: tabular-nums; min-width: 3.2em; }
+      .seek-row .time:last-child { text-align: right; }
+      input[type="range"] { flex: 1 1 auto; accent-color: var(--accent); min-height: 2rem; }
+      .controls { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
+      .ctl {
+        width: 2.9rem; height: 2.9rem; min-height: 2.9rem;
+        border-radius: 999px;
+        border: 1px solid var(--line);
+        background: var(--surface);
+        color: var(--ink);
+        display: inline-flex; align-items: center; justify-content: center;
+      }
+      .ctl svg { width: 20px; height: 20px; fill: currentColor; }
+      .ctl.play {
+        width: 3.5rem; height: 3.5rem; min-height: 3.5rem;
+        background: var(--accent); border-color: var(--accent); color: var(--accent-ink);
+      }
+      .ctl.play svg { width: 26px; height: 26px; }
+      .ctl.toggle[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+      .ctl:disabled { opacity: 0.35; }
+      .controls .spacer { flex: 1 1 auto; }
+      .speed-wrap { display: flex; align-items: center; gap: 6px; color: var(--ink-2); font-size: 0.82rem; white-space: nowrap; flex: 0 0 auto; }
+      select.speed {
+        min-height: 2.6rem;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--surface);
+        color: var(--ink);
+        padding: 4px 8px;
+        font-variant-numeric: tabular-nums;
+      }
+      .ctl .badge { font-size: 0.6rem; font-weight: 700; margin-left: 1px; }
+      @media (max-width: 420px) {
+        .ctl { width: 2.6rem; height: 2.6rem; min-height: 2.6rem; }
+        .ctl.play { width: 3.2rem; height: 3.2rem; min-height: 3.2rem; }
+        body { padding-bottom: 186px; }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>MP3プレイヤー</h1>
+      <p class="lead">バックグラウンドで曲の切れ目ごとに止まらないよう設計したプレイヤーです。試験勉強のお供にどうぞ。</p>
+
+      <details class="why">
+        <summary>なぜ前のプレイヤーは止まっていたの？</summary>
+        <p>前のアプリは「曲が終わったらJavaScriptが次の曲をセットして再生する」作りでした。ところがiPhone（iOS）は、<strong>音が止まった瞬間にバックグラウンドのWebページのJavaScriptを止めてしまう</strong>ため、曲の切れ目で次が始まらなくなっていました。先読みをしていないことや、復旧処理がタイマー待ちで2回失敗すると停止したままになる作りも、それを悪化させていました。</p>
+        <p>このプレイヤーの<strong>1本化モード</strong>は、選んだ曲を端末の中で1本の連続した音声につなげてから再生します。切れ目でも音が途切れず、JavaScriptも要らないので、止まる原因そのものが消えます。<strong>通常再生モード</strong>も、音声要素1個の使い回し・先読み・切れ目での即時継続など、できる限りの対策を入れた作りにしています。</p>
+      </details>
+
+      <div class="tabs" role="group" aria-label="再生モード">
+        <button type="button" id="tabMerge" aria-pressed="true">1本化モード<small>バックグラウンドで止まらない本命</small></button>
+        <button type="button" id="tabList" aria-pressed="false">通常再生<small>変換なしですぐ聴ける</small></button>
+      </div>
+
+      <div class="drop" id="drop">
+        <p>音声ファイル（mp3 / m4a / wav など）をここにドラッグ＆ドロップ、または</p>
+        <button type="button" class="btn-add" id="btnAdd">曲を追加する</button>
+        <p class="fine">追加した曲は、この端末のこのブラウザの中に保存され、次回開いたときに自動で復元されます。ファイルが外部に送信されることはありません。ブラウザのデータを消去すると、保存した曲も一緒に消えます。</p>
+        <input type="file" id="fileInput" accept="audio/*,.mp3,.m4a,.wav,.aac,.ogg,.flac,.opus" multiple hidden />
+      </div>
+
+      <div class="sec-head">
+        <h2>曲リスト</h2>
+        <span class="meta" id="listMeta"></span>
+        <button type="button" class="btn-clear" id="btnClear">すべて削除</button>
+      </div>
+      <div class="empty" id="emptyState">まだ曲がありません。「曲を追加する」から端末内の音声ファイルを選んでください。</div>
+      <ol class="tracks" id="trackList"></ol>
+
+      <section class="panel" id="mergePanel">
+        <h2>1本化モード</h2>
+        <p>曲リストの曲を、並んでいる順番で1本の連続音声（MP3）につなげます。1曲ずつ変換してつなげるので、曲数が多くてもメモリ不足で失敗しにくくなっています。作成には曲の合計時間に応じた時間がかかります。作成後はチャプターから各曲の頭出しができ、1本のファイルを保存もできます。</p>
+        <button type="button" class="btn-build" id="btnBuild">1本化を作成する</button>
+        <div class="progress-wrap" id="progressWrap">
+          <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+          <div class="progress-label" id="progressLabel"></div>
+        </div>
+        <div class="merged-info" id="mergedInfo">
+          <div class="merged-stats" id="mergedStats"></div>
+          <div class="stale-note" id="staleNote">曲リストが変更されました。下のチャプターは作成時点の内容です。最新の並びで聴くには、もう一度「1本化を作成する」を押してください。</div>
+          <button type="button" class="btn-download" id="btnSave">1本化ファイルを保存する</button>
+          <p class="save-hint">iPhoneでは共有シートが開きます。「ファイルに保存」を選ぶと、端末の「ファイル」アプリに保存されます。</p>
+          <ol class="chapters" id="chapterList"></ol>
+        </div>
+      </section>
+
+      <section class="panel" id="listPanel" hidden>
+        <h2>通常再生モード</h2>
+        <p>変換せずに曲リストを順番に再生します。音声要素は1個を使い回し、次の曲を先読みし、曲の終わりでは即座に次を再生します。ただしiOSの仕様上、バックグラウンドでの継続は1本化モードほど確実ではありません。</p>
+      </section>
+
+      <p class="status" id="status" aria-live="polite"></p>
+    </main>
+
+    <div class="playerbar">
+      <div class="inner">
+        <div class="np">
+          <span class="np-title" id="npTitle">曲が選択されていません</span>
+          <span class="np-count" id="npCount"></span>
+        </div>
+        <div class="seek-row">
+          <span class="time" id="timeCur">0:00</span>
+          <input type="range" id="seek" min="0" max="0" step="0.1" value="0" aria-label="再生位置" />
+          <span class="time" id="timeDur">0:00</span>
+        </div>
+        <div class="controls">
+          <button type="button" class="ctl" id="btnPrev" aria-label="前へ">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2v14H6zM20 5v14L9.5 12z"/></svg>
+          </button>
+          <button type="button" class="ctl play" id="btnPlay" aria-label="再生">
+            <svg id="icoPlay" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+            <svg id="icoPause" viewBox="0 0 24 24" aria-hidden="true" style="display:none"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>
+          </button>
+          <button type="button" class="ctl" id="btnNext" aria-label="次へ">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 5h2v14h-2zM4 5v14l10.5-7z"/></svg>
+          </button>
+          <div class="spacer"></div>
+          <button type="button" class="ctl toggle" id="btnRepeat" aria-pressed="false" aria-label="リピート切替" title="リピート">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 2l4 4-4 4V7H8a3 3 0 0 0-3 3v1H3v-1a5 5 0 0 1 5-5h9V2zM7 22l-4-4 4-4v3h9a3 3 0 0 0 3-3v-1h2v1a5 5 0 0 1-5 5H7v3z"/></svg><span class="badge" id="repeatBadge"></span>
+          </button>
+          <button type="button" class="ctl toggle" id="btnShuffle" aria-pressed="false" aria-label="シャッフル切替" title="シャッフル">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.6 9.1A5 5 0 0 1 14.6 7H17v-2.6L21.4 8 17 11.6V9h-2.4a3 3 0 0 0-2.4 1.3L10.9 12l-1.3 1.7A5 5 0 0 1 5.6 15H3v-2h2.6a3 3 0 0 0 2.4-1.3L9.3 10l1.3-.9zM17 15h-2.4c-.5 0-1-.1-1.4-.4l-1.1 1.5c.8.6 1.7.9 2.5.9H17v2.6L21.4 16 17 12.4V15zM3 7h2.6c.9 0 1.7.2 2.5.5l1.2-1.6A7 7 0 0 0 5.6 5H3v2z"/></svg>
+          </button>
+          <label class="speed-wrap">速度
+            <select class="speed" id="speed">
+              <option value="0.5">0.5x</option>
+              <option value="0.75">0.75x</option>
+              <option value="1" selected>1.0x</option>
+              <option value="1.25">1.25x</option>
+              <option value="1.5">1.5x</option>
+              <option value="1.75">1.75x</option>
+              <option value="2">2.0x</option>
+            </select>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <audio id="player" preload="auto"></audio>
+
+    <script>
+      (function () {
+        'use strict';
+
+        var audio = document.getElementById('player');
+        var els = {
+          tabMerge: document.getElementById('tabMerge'),
+          tabList: document.getElementById('tabList'),
+          drop: document.getElementById('drop'),
+          btnAdd: document.getElementById('btnAdd'),
+          fileInput: document.getElementById('fileInput'),
+          trackList: document.getElementById('trackList'),
+          emptyState: document.getElementById('emptyState'),
+          listMeta: document.getElementById('listMeta'),
+          btnClear: document.getElementById('btnClear'),
+          mergePanel: document.getElementById('mergePanel'),
+          listPanel: document.getElementById('listPanel'),
+          btnBuild: document.getElementById('btnBuild'),
+          progressWrap: document.getElementById('progressWrap'),
+          progressFill: document.getElementById('progressFill'),
+          progressLabel: document.getElementById('progressLabel'),
+          mergedInfo: document.getElementById('mergedInfo'),
+          mergedStats: document.getElementById('mergedStats'),
+          staleNote: document.getElementById('staleNote'),
+          btnSave: document.getElementById('btnSave'),
+          chapterList: document.getElementById('chapterList'),
+          status: document.getElementById('status'),
+          npTitle: document.getElementById('npTitle'),
+          npCount: document.getElementById('npCount'),
+          timeCur: document.getElementById('timeCur'),
+          timeDur: document.getElementById('timeDur'),
+          seek: document.getElementById('seek'),
+          btnPrev: document.getElementById('btnPrev'),
+          btnPlay: document.getElementById('btnPlay'),
+          btnNext: document.getElementById('btnNext'),
+          icoPlay: document.getElementById('icoPlay'),
+          icoPause: document.getElementById('icoPause'),
+          btnRepeat: document.getElementById('btnRepeat'),
+          repeatBadge: document.getElementById('repeatBadge'),
+          btnShuffle: document.getElementById('btnShuffle'),
+          speed: document.getElementById('speed')
+        };
+
+        var state = {
+          mode: 'merge',           // 'merge' | 'list'
+          tracks: [],              // {id, name, file, url, duration, decodeError}
+          current: -1,             // playlist index currently loaded (list mode)
+          repeat: 'off',           // 'off' | 'all' | 'one'
+          shuffle: false,
+          merged: null,            // {url, chapters:[{name,start,end}], total, size}
+          mergedStale: false,
+          building: false,
+          errStreak: 0,
+          seeking: false
+        };
+        var uid = 0;
+
+        // iOS: keep the audio session in playback mode so background audio is treated as media playback.
+        function setAudioSession() {
+          try {
+            if ('audioSession' in navigator) navigator.audioSession.type = 'playback';
+          } catch (e) { /* not supported */ }
+        }
+        setAudioSession();
+
+        function fmt(t) {
+          if (t == null || !isFinite(t)) return '--:--';
+          t = Math.max(0, Math.floor(t));
+          var h = Math.floor(t / 3600), m = Math.floor((t % 3600) / 60), s = t % 60;
+          var ss = (s < 10 ? '0' : '') + s;
+          if (h > 0) return h + ':' + (m < 10 ? '0' : '') + m + ':' + ss;
+          return m + ':' + ss;
+        }
+        function fmtBytes(n) {
+          if (n >= 1024 * 1024 * 1024) return (n / 1073741824).toFixed(2) + ' GB';
+          if (n >= 1024 * 1024) return (n / 1048576).toFixed(1) + ' MB';
+          if (n >= 1024) return (n / 1024).toFixed(0) + ' KB';
+          return n + ' B';
+        }
+        function setStatus(msg, warn) {
+          els.status.textContent = msg || '';
+          els.status.className = 'status' + (warn ? ' warn' : '');
+        }
+        function stripExt(name) { return name.replace(/\.[^.]+$/, ''); }
+
+        /* ---------- on-device persistence (IndexedDB) ----------
+           Track files are stored as blobs in this browser on this device
+           only, so the list survives closing the page or switching apps.
+           Nothing is uploaded anywhere. */
+        var dbPromise = null;
+        function openDB() {
+          if (dbPromise) return dbPromise;
+          dbPromise = new Promise(function (resolve) {
+            if (!('indexedDB' in window)) { resolve(null); return; }
+            var req;
+            try { req = indexedDB.open('mp3pureiya-player', 1); } catch (e) { resolve(null); return; }
+            req.onupgradeneeded = function () {
+              var db = req.result;
+              if (!db.objectStoreNames.contains('tracks')) db.createObjectStore('tracks', { keyPath: 'id' });
+              if (!db.objectStoreNames.contains('meta')) db.createObjectStore('meta', { keyPath: 'key' });
+            };
+            req.onsuccess = function () { resolve(req.result); };
+            req.onerror = function () { resolve(null); };
+            req.onblocked = function () { resolve(null); };
+          });
+          return dbPromise;
+        }
+        function idbDone(tx) {
+          return new Promise(function (resolve) {
+            tx.oncomplete = function () { resolve(true); };
+            tx.onerror = function () { resolve(false); };
+            tx.onabort = function () { resolve(false); };
+          });
+        }
+        function currentOrder() {
+          return state.tracks.map(function (t) { return t.id; });
+        }
+        async function persistAdded(newTracks) {
+          var db = await openDB();
+          if (!db) return;
+          try {
+            var tx = db.transaction(['tracks', 'meta'], 'readwrite');
+            var store = tx.objectStore('tracks');
+            newTracks.forEach(function (t) {
+              store.put({ id: t.id, name: t.name, blob: t.file, type: (t.file && t.file.type) || '' });
+            });
+            tx.objectStore('meta').put({ key: 'order', ids: currentOrder() });
+            await idbDone(tx);
+          } catch (e) { /* storage unavailable: keep the list in memory only */ }
+        }
+        async function persistOrder() {
+          var db = await openDB();
+          if (!db) return;
+          try {
+            var tx = db.transaction('meta', 'readwrite');
+            tx.objectStore('meta').put({ key: 'order', ids: currentOrder() });
+            await idbDone(tx);
+          } catch (e) {}
+        }
+        async function persistRemoved(id) {
+          var db = await openDB();
+          if (!db) return;
+          try {
+            var tx = db.transaction(['tracks', 'meta'], 'readwrite');
+            tx.objectStore('tracks').delete(id);
+            tx.objectStore('meta').put({ key: 'order', ids: currentOrder() });
+            await idbDone(tx);
+          } catch (e) {}
+        }
+        async function persistCleared() {
+          var db = await openDB();
+          if (!db) return;
+          try {
+            var tx = db.transaction(['tracks', 'meta'], 'readwrite');
+            tx.objectStore('tracks').clear();
+            tx.objectStore('meta').put({ key: 'order', ids: [] });
+            await idbDone(tx);
+          } catch (e) {}
+        }
+        function idbGetAll(db, storeName) {
+          return new Promise(function (resolve) {
+            var req;
+            try { req = db.transaction(storeName, 'readonly').objectStore(storeName).getAll(); }
+            catch (e) { resolve([]); return; }
+            req.onsuccess = function () { resolve(req.result || []); };
+            req.onerror = function () { resolve([]); };
+          });
+        }
+        function idbGet(db, storeName, key) {
+          return new Promise(function (resolve) {
+            var req;
+            try { req = db.transaction(storeName, 'readonly').objectStore(storeName).get(key); }
+            catch (e) { resolve(null); return; }
+            req.onsuccess = function () { resolve(req.result || null); };
+            req.onerror = function () { resolve(null); };
+          });
+        }
+        async function restoreTracks() {
+          var db = await openDB();
+          if (!db) return;
+          var recs = await idbGetAll(db, 'tracks');
+          if (!recs.length) return;
+          var meta = await idbGet(db, 'meta', 'order');
+          var order = meta && meta.ids ? meta.ids : [];
+          var byId = {};
+          recs.forEach(function (r) { byId[r.id] = r; });
+          var sorted = [];
+          order.forEach(function (id) {
+            if (byId[id]) { sorted.push(byId[id]); delete byId[id]; }
+          });
+          Object.keys(byId).forEach(function (id) { sorted.push(byId[id]); });
+          sorted.forEach(function (r) {
+            if (!r.blob) return;
+            if (r.id > uid) uid = r.id;
+            var track = {
+              id: r.id,
+              name: r.name || 'track',
+              file: r.blob,
+              url: URL.createObjectURL(r.blob),
+              duration: null,
+              decodeError: false
+            };
+            state.tracks.push(track);
+            probeDuration(track).then(function (d) {
+              track.duration = d;
+              renderTracks();
+              renderMeta();
+            });
+          });
+          if (state.tracks.length) {
+            renderTracks();
+            renderMeta();
+            updateBuildButton();
+            setStatus('保存されていた曲リストを復元しました（' + state.tracks.length + '曲）。');
+          }
+        }
+
+        /* ---------- track list management ---------- */
+
+        function probeDuration(track) {
+          return new Promise(function (resolve) {
+            var a = new Audio();
+            a.preload = 'metadata';
+            a.onloadedmetadata = function () { resolve(isFinite(a.duration) ? a.duration : null); };
+            a.onerror = function () { resolve(null); };
+            a.src = track.url;
+          });
+        }
+
+        function addFiles(fileList) {
+          var files = Array.prototype.slice.call(fileList || []);
+          if (!files.length) return;
+          var added = 0;
+          var addedTracks = [];
+          files.forEach(function (f) {
+            if (f.type && f.type.indexOf('audio') !== 0 && !/\.(mp3|m4a|wav|aac|ogg|flac|opus|mp4)$/i.test(f.name)) return;
+            var track = {
+              id: ++uid,
+              name: f.name,
+              file: f,
+              url: URL.createObjectURL(f),
+              duration: null,
+              decodeError: false
+            };
+            state.tracks.push(track);
+            addedTracks.push(track);
+            added++;
+            probeDuration(track).then(function (d) {
+              track.duration = d;
+              renderTracks();
+              renderMeta();
+            });
+          });
+          if (added) {
+            persistAdded(addedTracks);
+            markStale();
+            setStatus(added + '曲を追加しました。');
+          } else {
+            setStatus('音声ファイルが見つかりませんでした。', true);
+          }
+          renderTracks();
+          renderMeta();
+          updateBuildButton();
+        }
+
+        function removeTrack(i) {
+          var t = state.tracks[i];
+          if (!t) return;
+          URL.revokeObjectURL(t.url);
+          state.tracks.splice(i, 1);
+          persistRemoved(t.id);
+          if (state.current === i) {
+            audio.pause();
+            audio.removeAttribute('src');
+            audio.load();
+            state.current = -1;
+          } else if (state.current > i) {
+            state.current--;
+          }
+          markStale();
+          renderTracks();
+          renderMeta();
+          updateBuildButton();
+          updateNowPlaying();
+        }
+
+        function moveTrack(i, dir) {
+          var j = i + dir;
+          if (j < 0 || j >= state.tracks.length) return;
+          var tmp = state.tracks[i];
+          state.tracks[i] = state.tracks[j];
+          state.tracks[j] = tmp;
+          if (state.current === i) state.current = j;
+          else if (state.current === j) state.current = i;
+          persistOrder();
+          markStale();
+          renderTracks();
+          updateNowPlaying();
+        }
+
+        function clearTracks() {
+          state.tracks.forEach(function (t) { URL.revokeObjectURL(t.url); });
+          state.tracks = [];
+          state.current = -1;
+          persistCleared();
+          audio.pause();
+          audio.removeAttribute('src');
+          audio.load();
+          markStale();
+          renderTracks();
+          renderMeta();
+          updateBuildButton();
+          updateNowPlaying();
+        }
+
+        function markStale() {
+          if (state.merged && !state.mergedStale) {
+            state.mergedStale = true;
+            els.staleNote.classList.add('on');
+          }
+        }
+
+        function renderMeta() {
+          var total = 0, known = true;
+          state.tracks.forEach(function (t) {
+            if (t.duration == null) known = false; else total += t.duration;
+          });
+          els.listMeta.textContent = state.tracks.length
+            ? state.tracks.length + '曲' + (known ? ' ・ 合計 ' + fmt(total) : '')
+            : '';
+        }
+
+        function renderTracks() {
+          els.emptyState.style.display = state.tracks.length ? 'none' : 'block';
+          els.trackList.innerHTML = '';
+          state.tracks.forEach(function (t, i) {
+            var li = document.createElement('li');
+            if (state.mode === 'list' && state.current === i) li.className = 'playing';
+            if (t.decodeError) li.className += ' error';
+
+            var main = document.createElement('button');
+            main.type = 'button';
+            main.className = 't-main';
+            var nm = document.createElement('span');
+            nm.className = 't-name';
+            nm.textContent = (i + 1) + '. ' + t.name;
+            var sub = document.createElement('span');
+            sub.className = 't-sub';
+            sub.textContent = t.duration != null ? fmt(t.duration) : '長さを取得中…';
+            if (t.decodeError) {
+              var er = document.createElement('span');
+              er.className = 'err';
+              er.textContent = '（1本化では読み込めませんでした）';
+              sub.appendChild(er);
+            }
+            main.appendChild(nm);
+            main.appendChild(sub);
+            main.addEventListener('click', function () { onTrackTap(i); });
+            li.appendChild(main);
+
+            li.appendChild(iconBtn('↑', '上へ移動', i === 0, function () { moveTrack(i, -1); }));
+            li.appendChild(iconBtn('↓', '下へ移動', i === state.tracks.length - 1, function () { moveTrack(i, 1); }));
+            var del = iconBtn('✕', '削除', false, function () { removeTrack(i); });
+            del.classList.add('danger');
+            li.appendChild(del);
+
+            els.trackList.appendChild(li);
+          });
+        }
+
+        function iconBtn(label, aria, disabled, onClick) {
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'icon-btn';
+          b.textContent = label;
+          b.setAttribute('aria-label', aria);
+          b.disabled = !!disabled;
+          b.addEventListener('click', onClick);
+          return b;
+        }
+
+        function updateBuildButton() {
+          els.btnBuild.disabled = state.building || state.tracks.length === 0;
+          els.btnBuild.textContent = state.merged
+            ? '1本化を作り直す'
+            : '1本化を作成する';
+        }
+
+        /* ---------- mode switching ---------- */
+
+        function setMode(mode) {
+          if (state.mode === mode) return;
+          state.mode = mode;
+          els.tabMerge.setAttribute('aria-pressed', mode === 'merge' ? 'true' : 'false');
+          els.tabList.setAttribute('aria-pressed', mode === 'list' ? 'true' : 'false');
+          els.mergePanel.hidden = mode !== 'merge';
+          els.listPanel.hidden = mode !== 'list';
+          audio.pause();
+          state.errStreak = 0;
+          if (mode === 'merge') {
+            if (state.merged) {
+              loadMerged(false);
+            } else {
+              audio.removeAttribute('src');
+              audio.load();
+            }
+          } else {
+            if (state.current >= 0 && state.tracks[state.current]) {
+              loadTrack(state.current, false);
+            } else if (state.tracks.length) {
+              loadTrack(0, false);
+            } else {
+              audio.removeAttribute('src');
+              audio.load();
+            }
+          }
+          renderTracks();
+          updateNowPlaying();
+        }
+
+        /* ---------- playlist (list mode) playback ---------- */
+
+        function loadTrack(i, autoplay) {
+          var t = state.tracks[i];
+          if (!t) return;
+          state.current = i;
+          audio.src = t.url;          // same single element, reused — never rebuilt
+          audio.preload = 'auto';
+          audio.playbackRate = parseFloat(els.speed.value);
+          if (autoplay) playAudio();
+          renderTracks();
+          updateNowPlaying();
+          setMediaMetadata(stripExt(t.name), '通常再生');
+        }
+
+        function nextIndex(fromEnded) {
+          var n = state.tracks.length;
+          if (!n) return -1;
+          if (fromEnded && state.repeat === 'one') return state.current;
+          if (state.shuffle && n > 1) {
+            var r;
+            do { r = Math.floor(Math.random() * n); } while (r === state.current);
+            return r;
+          }
+          var nxt = state.current + 1;
+          if (nxt >= n) {
+            if (fromEnded && state.repeat === 'off') return -1;
+            return 0;
+          }
+          return nxt;
+        }
+
+        function prevIndex() {
+          var n = state.tracks.length;
+          if (!n) return -1;
+          // Within the first 3 seconds, go to previous track; otherwise restart.
+          if (audio.currentTime > 3) return state.current;
+          var p = state.current - 1;
+          return p < 0 ? n - 1 : p;
+        }
+
+        /* ---------- merged (1本化) ---------- */
+
+        function wavHeader(sampleRate, channels, dataBytes) {
+          var buf = new ArrayBuffer(44);
+          var v = new DataView(buf);
+          function str(off, s) { for (var i = 0; i < s.length; i++) v.setUint8(off + i, s.charCodeAt(i)); }
+          str(0, 'RIFF');
+          v.setUint32(4, 36 + dataBytes, true);
+          str(8, 'WAVE');
+          str(12, 'fmt ');
+          v.setUint32(16, 16, true);
+          v.setUint16(20, 1, true);                       // PCM
+          v.setUint16(22, channels, true);
+          v.setUint32(24, sampleRate, true);
+          v.setUint32(28, sampleRate * channels * 2, true);
+          v.setUint16(32, channels * 2, true);
+          v.setUint16(34, 16, true);
+          str(36, 'data');
+          v.setUint32(40, dataBytes, true);
+          return buf;
+        }
+
+        function setProgress(pct, label) {
+          els.progressFill.style.width = pct + '%';
+          els.progressLabel.textContent = label;
+        }
+
+        /* The MP3 encoder (lamejs) is loaded on demand when a merge starts.
+           If it cannot be loaded, buildMerged falls back to a compact mono WAV. */
+        var lamePromise = null;
+        function loadScript(src) {
+          return new Promise(function (resolve) {
+            var done = false;
+            var timer = setTimeout(function () { finish(false); }, 10000);
+            function finish(ok) {
+              if (done) return;
+              done = true;
+              clearTimeout(timer);
+              resolve(ok);
+            }
+            var s = document.createElement('script');
+            s.onload = function () { finish(true); };
+            s.onerror = function () { finish(false); };
+            s.src = src;
+            document.head.appendChild(s);
+          });
+        }
+        function ensureLame() {
+          if (window.lamejs && window.lamejs.Mp3Encoder) return Promise.resolve(true);
+          if (lamePromise) return lamePromise;
+          var urls = [
+            'https://cdnjs.cloudflare.com/ajax/libs/lamejs/1.2.1/lame.min.js',
+            'https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js'
+          ];
+          lamePromise = (async function () {
+            for (var i = 0; i < urls.length; i++) {
+              await loadScript(urls[i]);
+              if (window.lamejs && window.lamejs.Mp3Encoder) return true;
+            }
+            return false;
+          })();
+          return lamePromise;
+        }
+
+        function decodeBuffer(ctx, ab) {
+          return new Promise(function (resolve, reject) {
+            var settled = false;
+            function ok(b) { if (!settled) { settled = true; resolve(b); } }
+            function ng(e) { if (!settled) { settled = true; reject(e || new Error('decode failed')); } }
+            var p;
+            try { p = ctx.decodeAudioData(ab, ok, ng); } catch (e) { ng(e); return; }
+            if (p && p.then) p.then(ok, ng);
+          });
+        }
+
+        function floatTo16(arr, start, len) {
+          var out = new Int16Array(len);
+          for (var i = 0; i < len; i++) {
+            var v = arr[start + i];
+            if (v > 1) v = 1; else if (v < -1) v = -1;
+            out[i] = v < 0 ? v * 0x8000 : v * 0x7fff;
+          }
+          return out;
+        }
+
+        function resampleMono(buf, targetRate) {
+          var L = buf.getChannelData(0);
+          var R = buf.numberOfChannels > 1 ? buf.getChannelData(1) : L;
+          var ratio = buf.sampleRate / targetRate;
+          var outLen = Math.max(1, Math.floor(L.length / ratio));
+          var out = new Int16Array(outLen);
+          for (var i = 0; i < outLen; i++) {
+            var pos = i * ratio;
+            var idx = Math.floor(pos);
+            var frac = pos - idx;
+            var ni = Math.min(idx + 1, L.length - 1);
+            var lv = L[idx] + (L[ni] - L[idx]) * frac;
+            var rv = R[idx] + (R[ni] - R[idx]) * frac;
+            var v = (lv + rv) / 2;
+            if (v > 1) v = 1; else if (v < -1) v = -1;
+            out[i] = v < 0 ? v * 0x8000 : v * 0x7fff;
+          }
+          return out;
+        }
+
+        async function buildMerged() {
+          if (state.building || !state.tracks.length) return;
+          state.building = true;
+          updateBuildButton();
+          els.progressWrap.classList.add('on');
+          setProgress(0, '準備中…');
+          setStatus('');
+
+          var AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) {
+            setStatus('このブラウザでは1本化（Web Audio）に対応していません。', true);
+            state.building = false;
+            els.progressWrap.classList.remove('on');
+            updateBuildButton();
+            return;
+          }
+
+          // Convert one track at a time and keep only the compressed result,
+          // so a long playlist no longer has to fit in memory as raw PCM
+          // (the old all-at-once stereo WAV overflowed iPhone limits at ~9 tracks).
+          var useMp3 = await ensureLame();
+          var ctx = new AC();
+          var sampleRate = ctx.sampleRate;
+          var LAME_RATES = [8000, 11025, 12000, 16000, 22050, 24000, 32000, 44100, 48000];
+          if (LAME_RATES.indexOf(sampleRate) === -1) useMp3 = false;
+
+          var list = state.tracks.slice();
+          var chapters = [];
+          var offset = 0;
+          var okCount = 0;
+          var failCount = 0;
+          var blob = null;
+          var filename = 'merged.mp3';
+          var mime = 'audio/mpeg';
+
+          try {
+            if (useMp3) {
+              var enc = new window.lamejs.Mp3Encoder(2, sampleRate, 128);
+              var mp3Parts = [];
+              for (var i = 0; i < list.length; i++) {
+                var t = list[i];
+                setProgress(Math.round((i / list.length) * 95), '変換中 ' + (i + 1) + ' / ' + list.length + '：' + t.name);
+                var buf = null;
+                try {
+                  var ab = await t.file.arrayBuffer();
+                  buf = await decodeBuffer(ctx, ab);
+                } catch (e) { t.decodeError = true; }
+                if (!buf) { failCount++; continue; }
+                var Lc = buf.getChannelData(0);
+                var Rc = buf.numberOfChannels > 1 ? buf.getChannelData(1) : Lc;
+                var total = Lc.length;
+                for (var s = 0; s < total; s += 1152) {
+                  var len = Math.min(1152, total - s);
+                  var data = enc.encodeBuffer(floatTo16(Lc, s, len), floatTo16(Rc, s, len));
+                  if (data.length) mp3Parts.push(new Uint8Array(data));
+                  if ((s / 1152) % 240 === 0) {
+                    setProgress(Math.round(((i + s / total) / list.length) * 95), '変換中 ' + (i + 1) + ' / ' + list.length + '：' + t.name);
+                    await new Promise(function (r) { setTimeout(r, 0); });
+                  }
+                }
+                chapters.push({ name: t.name, start: offset, end: offset + buf.duration });
+                offset += buf.duration;
+                okCount++;
+                buf = null;
+                await new Promise(function (r) { setTimeout(r, 0); });
+              }
+              var flushed = enc.flush();
+              if (flushed.length) mp3Parts.push(new Uint8Array(flushed));
+              if (okCount) blob = new Blob(mp3Parts, { type: 'audio/mpeg' });
+            } else {
+              var targetRate = 22050;
+              var wavParts = [];
+              var totalFrames = 0;
+              for (var k = 0; k < list.length; k++) {
+                var tk = list[k];
+                setProgress(Math.round((k / list.length) * 95), '変換中 ' + (k + 1) + ' / ' + list.length + '：' + tk.name);
+                await new Promise(function (r) { setTimeout(r, 0); });
+                var bk = null;
+                try {
+                  var abk = await tk.file.arrayBuffer();
+                  bk = await decodeBuffer(ctx, abk);
+                } catch (e) { tk.decodeError = true; }
+                if (!bk) { failCount++; continue; }
+                var mono = resampleMono(bk, targetRate);
+                wavParts.push(mono.buffer);
+                totalFrames += mono.length;
+                chapters.push({ name: tk.name, start: offset, end: offset + bk.duration });
+                offset += bk.duration;
+                okCount++;
+                bk = null;
+              }
+              if (okCount) {
+                var allParts = [wavHeader(targetRate, 1, totalFrames * 2)];
+                wavParts.forEach(function (p) { allParts.push(p); });
+                blob = new Blob(allParts, { type: 'audio/wav' });
+                filename = 'merged.wav';
+                mime = 'audio/wav';
+              }
+            }
+          } catch (e) {
+            try { ctx.close(); } catch (e2) {}
+            els.progressWrap.classList.remove('on');
+            setStatus('1本化の作成中にエラーが発生しました。曲数が多い場合は、数曲ずつに分けて作成してみてください。', true);
+            state.building = false;
+            renderTracks();
+            updateBuildButton();
+            return;
+          }
+          try { ctx.close(); } catch (e) {}
+
+          if (!okCount || !blob) {
+            els.progressWrap.classList.remove('on');
+            setStatus('読み込める曲がありませんでした。対応形式（mp3 / m4a / wav など）のファイルか確認してください。', true);
+            state.building = false;
+            renderTracks();
+            updateBuildButton();
+            return;
+          }
+
+          if (state.merged) URL.revokeObjectURL(state.merged.url);
+          state.merged = {
+            url: URL.createObjectURL(blob),
+            blob: blob,
+            filename: filename,
+            mime: mime,
+            chapters: chapters,
+            total: offset,
+            size: blob.size
+          };
+          state.mergedStale = false;
+          els.staleNote.classList.remove('on');
+
+          setProgress(100, '完成しました');
+          setTimeout(function () { els.progressWrap.classList.remove('on'); }, 600);
+
+          els.mergedInfo.classList.add('on');
+          els.mergedStats.innerHTML = '';
+          var okSpan = document.createElement('span');
+          okSpan.className = 'ok';
+          okSpan.textContent = '1本化が完成しました。';
+          els.mergedStats.appendChild(okSpan);
+          els.mergedStats.appendChild(document.createTextNode(
+            ' 全' + chapters.length + '曲 ・ 合計 ' + fmt(offset) + ' ・ ' + fmtBytes(blob.size) +
+            (failCount ? '（' + failCount + '曲は読み込めなかったため除きました）' : '')
+          ));
+          renderChapters();
+          state.building = false;
+          renderTracks();
+          updateBuildButton();
+          loadMerged(true);
+          setStatus('1本化した音声を再生します。画面を消したり他のアプリに切り替えても、切れ目で止まりません。「保存する」から端末に保存しておくと、曲リストが消えたときもこのファイル1つで戻せます。');
+        }
+
+        async function saveMerged() {
+          if (!state.merged) return;
+          var file = null;
+          try {
+            file = new File([state.merged.blob], state.merged.filename, { type: state.merged.mime });
+          } catch (e) { file = null; }
+          var canShareFile = false;
+          try {
+            canShareFile = !!(file && navigator.canShare && navigator.canShare({ files: [file] }));
+          } catch (e) { canShareFile = false; }
+          if (canShareFile) {
+            try {
+              await navigator.share({ files: [file] });
+              return;
+            } catch (e) {
+              if (e && e.name === 'AbortError') return;
+            }
+          }
+          var a = document.createElement('a');
+          a.href = state.merged.url;
+          a.download = state.merged.filename;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+        }
+
+        function renderChapters() {
+          els.chapterList.innerHTML = '';
+          if (!state.merged) return;
+          state.merged.chapters.forEach(function (ch, i) {
+            var li = document.createElement('li');
+            li.dataset.idx = i;
+            var b = document.createElement('button');
+            b.type = 'button';
+            var tm = document.createElement('span');
+            tm.className = 'ch-time';
+            tm.textContent = fmt(ch.start);
+            var nm = document.createElement('span');
+            nm.className = 'ch-name';
+            nm.textContent = (i + 1) + '. ' + ch.name;
+            b.appendChild(tm);
+            b.appendChild(nm);
+            b.addEventListener('click', function () { seekChapter(i, true); });
+            li.appendChild(b);
+            els.chapterList.appendChild(li);
+          });
+        }
+
+        function currentChapter() {
+          if (!state.merged) return -1;
+          var t = audio.currentTime;
+          var chs = state.merged.chapters;
+          for (var i = chs.length - 1; i >= 0; i--) {
+            if (t >= chs[i].start) return i;
+          }
+          return 0;
+        }
+
+        function seekChapter(i, autoplay) {
+          if (!state.merged || !state.merged.chapters[i]) return;
+          if (audio.src.indexOf(state.merged.url) === -1 && audio.currentSrc !== state.merged.url) {
+            loadMerged(false);
+          }
+          audio.currentTime = state.merged.chapters[i].start + 0.05;
+          if (autoplay) playAudio();
+          updateNowPlaying();
+        }
+
+        function loadMerged(autoplay) {
+          if (!state.merged) return;
+          audio.src = state.merged.url;
+          audio.preload = 'auto';
+          audio.playbackRate = parseFloat(els.speed.value);
+          if (autoplay) playAudio();
+          updateNowPlaying();
+        }
+
+        /* ---------- shared playback helpers ---------- */
+
+        function playAudio() {
+          setAudioSession();
+          var p = audio.play();
+          if (p && p.catch) {
+            p.catch(function () {
+              setStatus('再生を開始できませんでした。もう一度再生ボタンを押してください。', true);
+            });
+          }
+        }
+
+        function setMediaMetadata(title, album) {
+          if (!('mediaSession' in navigator)) return;
+          try {
+            navigator.mediaSession.metadata = new MediaMetadata({
+              title: title,
+              artist: 'MP3プレイヤー',
+              album: album
+            });
+          } catch (e) {}
+        }
+
+        function updatePositionState() {
+          if (!('mediaSession' in navigator) || !navigator.mediaSession.setPositionState) return;
+          try {
+            if (isFinite(audio.duration) && audio.duration > 0) {
+              navigator.mediaSession.setPositionState({
+                duration: audio.duration,
+                playbackRate: audio.playbackRate || 1,
+                position: Math.min(audio.currentTime || 0, audio.duration)
+              });
+            }
+          } catch (e) {}
+        }
+
+        function updateNowPlaying() {
+          var title = '曲が選択されていません';
+          var count = '';
+          if (state.mode === 'merge') {
+            if (state.merged) {
+              var ci = currentChapter();
+              var ch = state.merged.chapters[ci];
+              title = ch ? stripExt(ch.name) : '1本化プレイリスト';
+              count = ch ? 'チャプター ' + (ci + 1) + ' / ' + state.merged.chapters.length : '';
+              setMediaMetadata(ch ? stripExt(ch.name) : '1本化プレイリスト', '1本化モード');
+            } else {
+              title = '1本化はまだ作成されていません';
+            }
+          } else {
+            var t = state.tracks[state.current];
+            if (t) {
+              title = stripExt(t.name);
+              count = (state.current + 1) + ' / ' + state.tracks.length;
+            } else if (state.tracks.length) {
+              title = '曲を選んでください';
+            }
+          }
+          els.npTitle.textContent = title;
+          els.npCount.textContent = count;
+          els.icoPlay.style.display = audio.paused ? 'block' : 'none';
+          els.icoPause.style.display = audio.paused ? 'none' : 'block';
+          els.btnPlay.setAttribute('aria-label', audio.paused ? '再生' : '一時停止');
+          var has = state.mode === 'merge' ? !!state.merged : state.tracks.length > 0;
+          els.btnPlay.disabled = !has;
+          els.btnPrev.disabled = !has;
+          els.btnNext.disabled = !has;
+          // highlight current chapter
+          if (state.mode === 'merge' && state.merged) {
+            var cur = currentChapter();
+            Array.prototype.forEach.call(els.chapterList.children, function (li, i) {
+              li.classList.toggle('current', i === cur);
+            });
+          }
+        }
+
+        function onTrackTap(i) {
+          if (state.mode === 'list') {
+            loadTrack(i, true);
+          } else if (state.merged && !state.mergedStale) {
+            seekChapter(i, true);
+          } else if (state.merged && state.mergedStale) {
+            setStatus('曲リストが作成時と変わっているため、チャプター位置がずれます。先に1本化を作り直してください。', true);
+          } else {
+            setStatus('まず「1本化を作成する」を押してください。', true);
+          }
+        }
+
+        /* ---------- transport ---------- */
+
+        function togglePlay() {
+          if (!audio.paused) { audio.pause(); return; }
+          if (state.mode === 'merge') {
+            if (!state.merged) return;
+            if (!audio.src) loadMerged(false);
+            playAudio();
+          } else {
+            if (!state.tracks.length) return;
+            if (state.current < 0 || !audio.src) loadTrack(state.current < 0 ? 0 : state.current, false);
+            playAudio();
+          }
+        }
+
+        function goNext(manual) {
+          if (state.mode === 'merge') {
+            if (!state.merged) return;
+            var ci = currentChapter();
+            var nxt = ci + 1;
+            if (nxt >= state.merged.chapters.length) {
+              if (state.repeat === 'all') nxt = 0; else { audio.currentTime = 0; audio.pause(); updateNowPlaying(); return; }
+            }
+            seekChapter(nxt, true);
+          } else {
+            var ni = nextIndex(!manual);
+            if (ni < 0) { audio.pause(); return; }
+            loadTrack(ni, true);
+          }
+        }
+
+        function goPrev() {
+          if (state.mode === 'merge') {
+            if (!state.merged) return;
+            if (audio.currentTime - state.merged.chapters[currentChapter()].start > 3) {
+              seekChapter(currentChapter(), true);
+              return;
+            }
+            var p = currentChapter() - 1;
+            if (p < 0) p = 0;
+            seekChapter(p, true);
+          } else {
+            var pi = prevIndex();
+            if (pi < 0) return;
+            if (pi === state.current) { audio.currentTime = 0; playAudio(); return; }
+            loadTrack(pi, true);
+          }
+        }
+
+        /* ---------- audio events ---------- */
+
+        // The core fix for list mode: advance synchronously inside the ended
+        // handler on the same element, with the next track already preloaded.
+        audio.addEventListener('ended', function () {
+          if (state.mode === 'merge') {
+            if (state.repeat === 'one' || state.repeat === 'all') {
+              audio.currentTime = 0;
+              playAudio();
+            }
+            updateNowPlaying();
+            return;
+          }
+          var ni = nextIndex(true);
+          if (ni < 0) { updateNowPlaying(); return; }
+          loadTrack(ni, true);
+        });
+
+        // Never latch into a dead "stopped" state: skip forward and keep trying.
+        audio.addEventListener('error', function () {
+          if (state.mode !== 'list' || !state.tracks.length || state.current < 0) return;
+          state.errStreak++;
+          if (state.errStreak > state.tracks.length) {
+            setStatus('再生できない曲が続いたため停止しました。曲ファイルを確認してください。', true);
+            state.errStreak = 0;
+            return;
+          }
+          setStatus('読み込めない曲があったため、次の曲へ進みます。', true);
+          var ni = nextIndex(false);
+          if (ni >= 0 && ni !== state.current) loadTrack(ni, true);
+        });
+        audio.addEventListener('playing', function () {
+          state.errStreak = 0;
+          updateNowPlaying();
+          updatePositionState();
+        });
+        audio.addEventListener('pause', updateNowPlaying);
+        audio.addEventListener('loadedmetadata', function () {
+          els.seek.max = isFinite(audio.duration) ? audio.duration : 0;
+          els.timeDur.textContent = fmt(audio.duration);
+          updateNowPlaying();
+          updatePositionState();
+        });
+        audio.addEventListener('timeupdate', function () {
+          if (!state.seeking) {
+            els.seek.value = audio.currentTime || 0;
+            els.timeCur.textContent = fmt(audio.currentTime);
+          }
+          if (state.mode === 'merge') updateNowPlaying();
+          updatePositionState();
+        });
+
+        els.seek.addEventListener('input', function () {
+          state.seeking = true;
+          els.timeCur.textContent = fmt(parseFloat(els.seek.value));
+        });
+        els.seek.addEventListener('change', function () {
+          audio.currentTime = parseFloat(els.seek.value);
+          state.seeking = false;
+          if (state.mode === 'merge') updateNowPlaying();
+        });
+
+        /* ---------- media session handlers ---------- */
+        if ('mediaSession' in navigator) {
+          try {
+            navigator.mediaSession.setActionHandler('play', function () { playAudio(); });
+            navigator.mediaSession.setActionHandler('pause', function () { audio.pause(); });
+            navigator.mediaSession.setActionHandler('previoustrack', function () { goPrev(); });
+            navigator.mediaSession.setActionHandler('nexttrack', function () { goNext(true); });
+            navigator.mediaSession.setActionHandler('seekto', function (d) {
+              if (d.seekTime != null) audio.currentTime = d.seekTime;
+            });
+          } catch (e) {}
+        }
+
+        /* ---------- UI wiring ---------- */
+        els.tabMerge.addEventListener('click', function () { setMode('merge'); });
+        els.tabList.addEventListener('click', function () { setMode('list'); });
+        els.btnAdd.addEventListener('click', function () { els.fileInput.click(); });
+        els.fileInput.addEventListener('change', function () {
+          addFiles(els.fileInput.files);
+          els.fileInput.value = '';
+        });
+        els.drop.addEventListener('dragover', function (e) {
+          e.preventDefault();
+          els.drop.classList.add('drag');
+        });
+        els.drop.addEventListener('dragleave', function () { els.drop.classList.remove('drag'); });
+        els.drop.addEventListener('drop', function (e) {
+          e.preventDefault();
+          els.drop.classList.remove('drag');
+          if (e.dataTransfer) addFiles(e.dataTransfer.files);
+        });
+        els.btnClear.addEventListener('click', clearTracks);
+        els.btnBuild.addEventListener('click', buildMerged);
+        els.btnSave.addEventListener('click', saveMerged);
+        els.btnPlay.addEventListener('click', togglePlay);
+        els.btnNext.addEventListener('click', function () { goNext(true); });
+        els.btnPrev.addEventListener('click', goPrev);
+        els.btnRepeat.addEventListener('click', function () {
+          state.repeat = state.repeat === 'off' ? 'all' : state.repeat === 'all' ? 'one' : 'off';
+          els.btnRepeat.setAttribute('aria-pressed', state.repeat !== 'off' ? 'true' : 'false');
+          els.repeatBadge.textContent = state.repeat === 'one' ? '1' : '';
+          setStatus('リピート：' + (state.repeat === 'off' ? 'オフ' : state.repeat === 'all' ? '全曲' : '1曲'));
+        });
+        els.btnShuffle.addEventListener('click', function () {
+          state.shuffle = !state.shuffle;
+          els.btnShuffle.setAttribute('aria-pressed', state.shuffle ? 'true' : 'false');
+          setStatus('シャッフル：' + (state.shuffle ? 'オン' : 'オフ'));
+        });
+        els.speed.addEventListener('change', function () {
+          audio.playbackRate = parseFloat(els.speed.value);
+          updatePositionState();
+        });
+
+        renderTracks();
+        renderMeta();
+        updateBuildButton();
+        updateNowPlaying();
+        restoreTracks();
+      })();
+    </script>
+  </body>
+</html>
