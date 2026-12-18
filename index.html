@@ -47,13 +47,24 @@
         color: var(--ink);
         font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic UI", "Yu Gothic", "Noto Sans JP", system-ui, sans-serif;
         line-height: 1.55;
-        padding-bottom: 196px;
+        padding-bottom: 216px;
       }
       main { max-width: 720px; margin: 0 auto; padding: 20px 16px 8px; }
       button, select, input[type="range"] { font: inherit; }
       button { cursor: pointer; }
 
       h1 { font-size: 1.35rem; margin: 0 0 4px; letter-spacing: 0.01em; }
+      h1 .ver {
+        display: inline-block;
+        vertical-align: 0.18em;
+        margin-left: 8px;
+        padding: 1px 9px;
+        border-radius: 999px;
+        background: var(--accent-soft);
+        color: var(--accent);
+        font-size: 0.72rem;
+        font-weight: 700;
+      }
       .lead { color: var(--ink-2); font-size: 0.92rem; margin: 0 0 14px; }
 
       details.why {
@@ -101,6 +112,89 @@
       }
       .tabs button small { display: block; font-weight: 400; font-size: 0.72rem; color: var(--ink-2); }
       .tabs button[aria-pressed="true"] small { color: var(--accent); }
+
+      /* Now playing: cover art + lyrics (ver.3) */
+      .panel.now-panel { margin-top: 0; margin-bottom: 16px; }
+      .now-head { display: grid; grid-template-columns: 148px 1fr; gap: 16px; align-items: start; }
+      .cover-wrap {
+        width: 148px; aspect-ratio: 1 / 1;
+        border-radius: 14px;
+        overflow: hidden;
+        background: var(--surface-2);
+        border: 1px solid var(--line);
+      }
+      .cover-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+      .cover-wrap img[hidden] { display: none; }
+      .cover-placeholder {
+        width: 100%; height: 100%;
+        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+        color: var(--ink-2); font-size: 0.78rem; text-align: center; padding: 10px;
+      }
+      .cover-placeholder svg { width: 44px; height: 44px; fill: var(--accent); opacity: 0.75; }
+      .now-info { min-width: 0; }
+      .now-kicker { color: var(--accent); font-size: 0.8rem; font-weight: 700; margin-bottom: 2px; }
+      .now-title { font-size: 1.18rem; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; }
+      .now-artist { color: var(--ink-2); font-size: 0.9rem; margin-top: 3px; overflow-wrap: anywhere; }
+      .now-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+      .badge-chip {
+        font-size: 0.74rem; font-weight: 700;
+        padding: 2px 9px; border-radius: 999px;
+        background: var(--accent-soft); color: var(--accent);
+      }
+      .badge-chip.plain { background: var(--surface-2); color: var(--ink-2); }
+      .now-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+      .btn-small {
+        min-height: 2.5rem;
+        padding: 6px 14px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: var(--surface);
+        color: var(--ink);
+        font-size: 0.86rem;
+        font-weight: 600;
+      }
+      .btn-small.primary { border-color: var(--accent); color: var(--accent); }
+      .btn-small:disabled { opacity: 0.4; cursor: default; }
+      .lyrics {
+        margin-top: 14px;
+        max-height: 264px;
+        overflow-y: auto;
+        border-top: 1px solid var(--line);
+        padding: 10px 2px 4px;
+        -webkit-overflow-scrolling: touch;
+      }
+      .lyric-line {
+        display: block; width: 100%;
+        text-align: left;
+        background: none; border: 0; border-radius: 8px;
+        padding: 7px 10px;
+        color: var(--ink-2);
+        font-size: 0.98rem; line-height: 1.5;
+        overflow-wrap: anywhere;
+      }
+      .lyric-line.active { background: var(--accent-soft); color: var(--ink); font-weight: 700; }
+      .lyric-plain { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.96rem; line-height: 1.75; padding: 2px 10px 8px; }
+      .lyric-empty { color: var(--ink-2); font-size: 0.88rem; margin: 4px 10px 10px; }
+      .lyrics-editor { margin-top: 12px; }
+      .lyrics-editor textarea {
+        width: 100%;
+        min-height: 9.5rem;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: var(--bg);
+        color: var(--ink);
+        font: inherit; font-size: 0.92rem; line-height: 1.6;
+        padding: 10px 12px;
+        resize: vertical;
+      }
+      .lyrics-editor .hint { font-size: 0.8rem; color: var(--ink-2); margin: 8px 2px; }
+      .lyrics-editor .row { display: flex; flex-wrap: wrap; gap: 8px; }
+      @media (max-width: 520px) {
+        .now-head { grid-template-columns: 112px 1fr; gap: 13px; }
+        .cover-wrap { width: 112px; border-radius: 11px; }
+        .now-title { font-size: 1.05rem; }
+        .lyrics { max-height: 232px; }
+      }
 
       /* Drop zone */
       .drop {
@@ -159,6 +253,16 @@
       }
       ol.tracks li.playing { border-color: var(--accent); background: var(--accent-soft); }
       ol.tracks li.error { opacity: 0.65; }
+      .t-thumb {
+        flex: 0 0 auto;
+        width: 46px; height: 46px;
+        border-radius: 8px;
+        object-fit: cover;
+        background: var(--surface-2);
+        border: 1px solid var(--line);
+        display: flex; align-items: center; justify-content: center;
+        color: var(--accent); font-size: 1.05rem;
+      }
       .t-main { flex: 1 1 auto; min-width: 0; text-align: left; background: none; border: 0; padding: 6px 2px; color: inherit; }
       .t-name { display: block; font-size: 0.92rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
       .t-sub { display: block; font-size: 0.76rem; color: var(--ink-2); font-variant-numeric: tabular-nums; }
@@ -236,7 +340,7 @@
       ol.chapters { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
       ol.chapters li button {
         width: 100%;
-        display: flex; gap: 10px; align-items: baseline;
+        display: flex; gap: 10px; align-items: center;
         text-align: left;
         background: var(--surface-2);
         border: 1px solid transparent;
@@ -248,6 +352,16 @@
       ol.chapters li.current button { border-color: var(--accent); background: var(--accent-soft); }
       .ch-time { font-variant-numeric: tabular-nums; color: var(--accent); font-weight: 700; font-size: 0.84rem; flex: 0 0 auto; }
       .ch-name { font-size: 0.9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .ch-thumb {
+        flex: 0 0 auto;
+        width: 36px; height: 36px;
+        border-radius: 7px;
+        object-fit: cover;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        display: flex; align-items: center; justify-content: center;
+        color: var(--accent); font-size: 0.9rem;
+      }
 
       .status {
         min-height: 1.4em;
@@ -268,7 +382,17 @@
         z-index: 20;
       }
       .playerbar .inner { max-width: 720px; margin: 0 auto; }
-      .np { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+      .np { display: flex; align-items: center; gap: 10px; min-width: 0; }
+      .np-thumb {
+        flex: 0 0 auto;
+        width: 40px; height: 40px;
+        border-radius: 8px;
+        object-fit: cover;
+        background: var(--surface-2);
+        border: 1px solid var(--line);
+        display: flex; align-items: center; justify-content: center;
+        color: var(--accent); font-size: 1rem;
+      }
       .np-title { font-weight: 700; font-size: 0.95rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1 1 auto; }
       .np-count { color: var(--ink-2); font-size: 0.78rem; font-variant-numeric: tabular-nums; flex: 0 0 auto; }
       .seek-row { display: flex; align-items: center; gap: 10px; margin-top: 6px; }
@@ -304,17 +428,20 @@
         font-variant-numeric: tabular-nums;
       }
       .ctl .badge { font-size: 0.6rem; font-weight: 700; margin-left: 1px; }
+      .np-thumb img, .t-thumb img, .ch-thumb img {
+        width: 100%; height: 100%; object-fit: cover; display: block; border-radius: inherit;
+      }
       @media (max-width: 420px) {
         .ctl { width: 2.6rem; height: 2.6rem; min-height: 2.6rem; }
         .ctl.play { width: 3.2rem; height: 3.2rem; min-height: 3.2rem; }
-        body { padding-bottom: 186px; }
+        body { padding-bottom: 206px; }
       }
     </style>
   </head>
   <body>
     <main>
-      <h1>MP3プレイヤー</h1>
-      <p class="lead">バックグラウンドで曲の切れ目ごとに止まらないよう設計したプレイヤーです。試験勉強のお供にどうぞ。</p>
+      <h1>MP3プレイヤー<span class="ver">ver.3</span></h1>
+      <p class="lead">バックグラウンドで曲の切れ目ごとに止まらないよう設計したプレイヤーです。ver.3では、MP3に埋め込まれたジャケット画像と歌詞を表示できるようになりました。</p>
 
       <details class="why">
         <summary>なぜ前のプレイヤーは止まっていたの？</summary>
@@ -327,11 +454,44 @@
         <button type="button" id="tabList" aria-pressed="false">通常再生<small>変換なしですぐ聴ける</small></button>
       </div>
 
+      <section class="panel now-panel" id="nowPanel" aria-label="再生中の曲と歌詞">
+        <div class="now-head">
+          <div class="cover-wrap">
+            <img id="coverImg" alt="ジャケット画像" hidden />
+            <div class="cover-placeholder" id="coverPlaceholder">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z"/></svg>
+              <span id="coverPlaceholderText">ジャケットなし</span>
+            </div>
+          </div>
+          <div class="now-info">
+            <div class="now-kicker" id="nowKicker">再生中の曲</div>
+            <div class="now-title" id="nowTitle">曲が選択されていません</div>
+            <div class="now-artist" id="nowArtist">曲を追加すると、埋め込まれたジャケット画像と歌詞がここに表示されます。</div>
+            <div class="now-badges" id="nowBadges"></div>
+            <div class="now-actions">
+              <button type="button" class="btn-small" id="btnLyricsToggle" aria-pressed="true">歌詞を隠す</button>
+              <button type="button" class="btn-small" id="btnLyricsFile">歌詞ファイル</button>
+              <button type="button" class="btn-small" id="btnLyricsEdit">歌詞を編集</button>
+            </div>
+          </div>
+        </div>
+        <div class="lyrics" id="lyricsBox"></div>
+        <div class="lyrics-editor" id="lyricsEditor" hidden>
+          <textarea id="lyricsText" aria-label="歌詞の編集" placeholder="歌詞を貼り付けてください。&#10;[00:12.34] のような時刻付き（LRC形式）なら、再生に合わせて行が光ります。"></textarea>
+          <p class="hint" id="lyricsEditorHint">保存すると、この端末の中に曲と一緒に保存されます。空にして保存すると歌詞を消します。</p>
+          <div class="row">
+            <button type="button" class="btn-small primary" id="btnLyricsSave">歌詞を保存する</button>
+            <button type="button" class="btn-small" id="btnLyricsCancel">キャンセル</button>
+          </div>
+        </div>
+        <input type="file" id="lyricsInput" accept=".lrc,.txt,text/plain" hidden />
+      </section>
+
       <div class="drop" id="drop">
         <p>音声ファイル（mp3 / m4a / wav など）をここにドラッグ＆ドロップ、または</p>
         <button type="button" class="btn-add" id="btnAdd">曲を追加する</button>
-        <p class="fine">追加した曲は、この端末のこのブラウザの中に保存され、次回開いたときに自動で復元されます。ファイルが外部に送信されることはありません。ブラウザのデータを消去すると、保存した曲も一緒に消えます。</p>
-        <input type="file" id="fileInput" accept="audio/*,.mp3,.m4a,.wav,.aac,.ogg,.flac,.opus" multiple hidden />
+        <p class="fine">MP3／M4Aに埋め込まれたジャケット画像・曲名・アーティスト・歌詞は自動で読み取ります。歌詞ファイル（.lrc / .txt）を曲と一緒に選ぶと、同じ名前の曲に歌詞が付きます。追加した曲は、この端末のこのブラウザの中に保存され、次回開いたときに自動で復元されます。ファイルが外部に送信されることはありません。</p>
+        <input type="file" id="fileInput" accept="audio/*,.mp3,.m4a,.wav,.aac,.ogg,.flac,.opus,.lrc,.txt" multiple hidden />
       </div>
 
       <div class="sec-head">
@@ -344,7 +504,7 @@
 
       <section class="panel" id="mergePanel">
         <h2>1本化モード</h2>
-        <p>曲リストの曲を、並んでいる順番で1本の連続音声（MP3）につなげます。1曲ずつ変換してつなげるので、曲数が多くてもメモリ不足で失敗しにくくなっています。作成には曲の合計時間に応じた時間がかかります。作成後はチャプターから各曲の頭出しができ、1本のファイルを保存もできます。</p>
+        <p>曲リストの曲を、並んでいる順番で1本の連続音声（MP3）につなげます。1曲ずつ変換してつなげるので、曲数が多くてもメモリ不足で失敗しにくくなっています。作成には曲の合計時間に応じた時間がかかります。作成後はチャプターから各曲の頭出しができ、再生中の曲のジャケット画像と歌詞も切り替わります。保存する1本化ファイルにも、ジャケットと歌詞を埋め込みます。</p>
         <button type="button" class="btn-build" id="btnBuild">1本化を作成する</button>
         <div class="progress-wrap" id="progressWrap">
           <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
@@ -370,6 +530,7 @@
     <div class="playerbar">
       <div class="inner">
         <div class="np">
+          <span class="np-thumb" id="npThumb" aria-hidden="true">♪</span>
           <span class="np-title" id="npTitle">曲が選択されていません</span>
           <span class="np-count" id="npCount"></span>
         </div>
@@ -453,7 +614,25 @@
           btnRepeat: document.getElementById('btnRepeat'),
           repeatBadge: document.getElementById('repeatBadge'),
           btnShuffle: document.getElementById('btnShuffle'),
-          speed: document.getElementById('speed')
+          speed: document.getElementById('speed'),
+          coverImg: document.getElementById('coverImg'),
+          coverPlaceholder: document.getElementById('coverPlaceholder'),
+          coverPlaceholderText: document.getElementById('coverPlaceholderText'),
+          nowKicker: document.getElementById('nowKicker'),
+          nowTitle: document.getElementById('nowTitle'),
+          nowArtist: document.getElementById('nowArtist'),
+          nowBadges: document.getElementById('nowBadges'),
+          btnLyricsToggle: document.getElementById('btnLyricsToggle'),
+          btnLyricsFile: document.getElementById('btnLyricsFile'),
+          btnLyricsEdit: document.getElementById('btnLyricsEdit'),
+          lyricsBox: document.getElementById('lyricsBox'),
+          lyricsEditor: document.getElementById('lyricsEditor'),
+          lyricsText: document.getElementById('lyricsText'),
+          lyricsEditorHint: document.getElementById('lyricsEditorHint'),
+          btnLyricsSave: document.getElementById('btnLyricsSave'),
+          btnLyricsCancel: document.getElementById('btnLyricsCancel'),
+          lyricsInput: document.getElementById('lyricsInput'),
+          npThumb: document.getElementById('npThumb')
         };
 
         var state = {
@@ -462,11 +641,16 @@
           current: -1,             // playlist index currently loaded (list mode)
           repeat: 'off',           // 'off' | 'all' | 'one'
           shuffle: false,
-          merged: null,            // {url, chapters:[{name,start,end}], total, size}
+          merged: null,            // {url, chapters:[{name,start,end,...meta}], total, size}
           mergedStale: false,
           building: false,
           errStreak: 0,
-          seeking: false
+          seeking: false,
+          previewId: null,         // track shown in the cover/lyrics panel before playback
+          lyricsOpen: true,
+          nowKey: '',              // cache key for the cover/lyrics panel DOM
+          activeLyric: -1,
+          mediaKey: ''
         };
         var uid = 0;
 
@@ -497,6 +681,398 @@
           els.status.className = 'status' + (warn ? ' warn' : '');
         }
         function stripExt(name) { return name.replace(/\.[^.]+$/, ''); }
+
+        /* ---------- embedded metadata: cover art / lyrics / title (ver.3) ----------
+           Reads ID3v2 tags from MP3 (APIC cover, USLT/SYLT lyrics, TIT2/TPE1/TALB)
+           and iTunes-style atoms from M4A/MP4 (covr, ©lyr, ©nam, ©ART, ©alb),
+           entirely on-device. No external library is involved. */
+        /* META-PARSER-START */
+        function decodeTagText(bytes, enc) {
+          var text = '';
+          try {
+            if (enc === 1) {
+              if (bytes.length >= 2 && bytes[0] === 0xfe && bytes[1] === 0xff) {
+                text = new TextDecoder('utf-16be').decode(bytes.subarray(2));
+              } else if (bytes.length >= 2 && bytes[0] === 0xff && bytes[1] === 0xfe) {
+                text = new TextDecoder('utf-16le').decode(bytes.subarray(2));
+              } else {
+                text = new TextDecoder('utf-16le').decode(bytes);
+              }
+            } else if (enc === 2) {
+              text = new TextDecoder('utf-16be').decode(bytes);
+            } else if (enc === 3) {
+              text = new TextDecoder('utf-8').decode(bytes);
+            } else {
+              // Encoding 0 is nominally Latin-1, but older Japanese taggers
+              // often wrote Shift_JIS there. Use it when it clearly decodes.
+              var hasHigh = false;
+              for (var i = 0; i < bytes.length; i++) if (bytes[i] >= 0x80) { hasHigh = true; break; }
+              if (hasHigh) {
+                var sjis = new TextDecoder('shift_jis').decode(bytes);
+                if (sjis.indexOf('\ufffd') === -1 && /[ぁ-んァ-ヶ一-龠]/.test(sjis)) text = sjis;
+              }
+              if (!text) text = new TextDecoder('windows-1252').decode(bytes);
+            }
+          } catch (e) {
+            text = new TextDecoder('windows-1252').decode(bytes);
+          }
+          return text.replace(/^\ufeff/, '').replace(/\0+$/, '');
+        }
+        function findTerminator(bytes, start, enc) {
+          if (enc === 1 || enc === 2) {
+            for (var i = start; i + 1 < bytes.length; i += 2) {
+              if (bytes[i] === 0 && bytes[i + 1] === 0) return i;
+            }
+            return bytes.length;
+          }
+          for (var j = start; j < bytes.length; j++) if (bytes[j] === 0) return j;
+          return bytes.length;
+        }
+        function readTerminated(bytes, start, enc) {
+          var end = findTerminator(bytes, start, enc);
+          var text = decodeTagText(bytes.subarray(start, end), enc);
+          var next = end + ((enc === 1 || enc === 2) ? 2 : 1);
+          return { text: text, next: Math.min(next, bytes.length) };
+        }
+        function guessImageMime(bytes, declared) {
+          if (bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8) return 'image/jpeg';
+          if (bytes.length >= 4 && bytes[0] === 0x89 && bytes[1] === 0x50) return 'image/png';
+          if (bytes.length >= 3 && bytes[0] === 0x47 && bytes[1] === 0x49) return 'image/gif';
+          if (bytes.length >= 12 && bytes[0] === 0x52 && bytes[8] === 0x57) return 'image/webp';
+          if (declared) {
+            var m = declared.toLowerCase().trim();
+            if (m === 'image/jpg' || m === 'jpg' || m === 'jpeg') return 'image/jpeg';
+            if (m === 'png') return 'image/png';
+            if (m.indexOf('image/') === 0) return m;
+          }
+          return 'image/jpeg';
+        }
+        function lyricsFromText(text, source) {
+          if (!text) return null;
+          var normalized = String(text).replace(/\r\n?/g, '\n');
+          var offsetMs = 0;
+          var offsetMatch = normalized.match(/\[offset:\s*([+-]?\d+)\s*\]/i);
+          if (offsetMatch) offsetMs = parseInt(offsetMatch[1], 10) || 0;
+          var timed = [];
+          var stampRe = /\[(\d{1,3}):(\d{1,2})(?:[.:](\d{1,3}))?\]/g;
+          normalized.split('\n').forEach(function (line) {
+            var stamps = [];
+            var m;
+            stampRe.lastIndex = 0;
+            while ((m = stampRe.exec(line)) !== null) {
+              var frac = m[3] ? parseInt((m[3] + '000').slice(0, 3), 10) / 1000 : 0;
+              stamps.push(parseInt(m[1], 10) * 60 + parseInt(m[2], 10) + frac + offsetMs / 1000);
+            }
+            if (!stamps.length) return;
+            var body = line.replace(stampRe, '').trim();
+            stamps.forEach(function (t) { timed.push({ t: Math.max(0, t), text: body }); });
+          });
+          if (timed.length >= 2) {
+            timed.sort(function (a, b) { return a.t - b.t; });
+            return { kind: 'synced', lines: timed, source: source || '' };
+          }
+          var plain = normalized
+            .replace(/\[(?:ti|ar|al|by|offset|length|re|ve):[^\]]*\]/gi, '')
+            .trim();
+          if (!plain) return null;
+          return { kind: 'plain', text: plain, source: source || '' };
+        }
+        function lyricsToPlainText(lyrics) {
+          if (!lyrics) return '';
+          if (lyrics.kind === 'synced') {
+            return lyrics.lines.map(function (l) { return l.text; }).join('\n').trim();
+          }
+          return (lyrics.text || '').trim();
+        }
+        function parseApicFrame(data, isV22) {
+          if (data.length < 5) return null;
+          var enc = data[0];
+          var pos = 1;
+          var mime = '';
+          if (isV22) {
+            mime = decodeTagText(data.subarray(1, 4), 0);
+            pos = 4;
+          } else {
+            var mimePart = readTerminated(data, pos, 0);
+            mime = mimePart.text;
+            pos = mimePart.next;
+            if (mime === '-->') return null; // linked image, not embedded
+          }
+          if (pos >= data.length) return null;
+          var picType = data[pos++];
+          var desc = readTerminated(data, pos, enc);
+          pos = desc.next;
+          var img = data.subarray(pos);
+          if (img.length < 32) return null;
+          return { bytes: img.slice(), mime: guessImageMime(img, mime), picType: picType };
+        }
+        function parseId3(bytes) {
+          if (bytes.length < 10 || bytes[0] !== 0x49 || bytes[1] !== 0x44 || bytes[2] !== 0x33) return null;
+          var major = bytes[3];
+          var flags = bytes[5];
+          var tagSize = ((bytes[6] & 0x7f) << 21) | ((bytes[7] & 0x7f) << 14) |
+                        ((bytes[8] & 0x7f) << 7) | (bytes[9] & 0x7f);
+          var end = Math.min(bytes.length, 10 + tagSize);
+          var pos = 10;
+          if ((major === 3 || major === 4) && (flags & 0x40) && pos + 4 <= end) {
+            var extSize = major === 4
+              ? (((bytes[pos] & 0x7f) << 21) | ((bytes[pos + 1] & 0x7f) << 14) |
+                 ((bytes[pos + 2] & 0x7f) << 7) | (bytes[pos + 3] & 0x7f))
+              : ((bytes[pos] << 24) | (bytes[pos + 1] << 16) | (bytes[pos + 2] << 8) | bytes[pos + 3]) + 4;
+            pos += Math.max(4, extSize);
+          }
+          var meta = { title: '', artist: '', album: '', cover: null, lyrics: null };
+          var syncedLyrics = null;
+          var plainLyrics = null;
+          while (pos < end) {
+            var id, size, headerLen;
+            if (major === 2) {
+              if (pos + 6 > end) break;
+              id = decodeTagText(bytes.subarray(pos, pos + 3), 0);
+              size = (bytes[pos + 3] << 16) | (bytes[pos + 4] << 8) | bytes[pos + 5];
+              headerLen = 6;
+            } else {
+              if (pos + 10 > end) break;
+              id = decodeTagText(bytes.subarray(pos, pos + 4), 0);
+              if (major === 4) {
+                size = ((bytes[pos + 4] & 0x7f) << 21) | ((bytes[pos + 5] & 0x7f) << 14) |
+                       ((bytes[pos + 6] & 0x7f) << 7) | (bytes[pos + 7] & 0x7f);
+              } else {
+                size = (bytes[pos + 4] << 24) | (bytes[pos + 5] << 16) |
+                       (bytes[pos + 6] << 8) | bytes[pos + 7];
+              }
+              headerLen = 10;
+            }
+            if (!/^[A-Z0-9]+$/.test(id) || size <= 0 || pos + headerLen + size > end + headerLen) break;
+            var data = bytes.subarray(pos + headerLen, Math.min(end, pos + headerLen + size));
+            pos += headerLen + size;
+            if (!data.length) continue;
+            if (id === 'APIC' || id === 'PIC') {
+              var pic = parseApicFrame(data, major === 2);
+              if (pic && (!meta.cover || (pic.picType === 3 && meta.cover.picType !== 3))) meta.cover = pic;
+            } else if (id === 'USLT' || id === 'ULT') {
+              if (data.length > 4) {
+                var usltDesc = readTerminated(data, 4, data[0]);
+                var usltText = decodeTagText(data.subarray(usltDesc.next), data[0]);
+                if (usltText.trim()) plainLyrics = lyricsFromText(usltText, '埋め込み');
+              }
+            } else if (id === 'SYLT') {
+              if (data.length > 6 && data[4] === 2) { // timestamp format 2 = milliseconds
+                var syltDesc = readTerminated(data, 6, data[0]);
+                var p = syltDesc.next;
+                var lines = [];
+                while (p < data.length) {
+                  var linePart = readTerminated(data, p, data[0]);
+                  p = linePart.next;
+                  if (p + 4 > data.length) break;
+                  var ms = (data[p] << 24) | (data[p + 1] << 16) | (data[p + 2] << 8) | data[p + 3];
+                  p += 4;
+                  lines.push({ t: ms / 1000, text: linePart.text.trim() });
+                }
+                if (lines.length >= 2) {
+                  lines.sort(function (a, b) { return a.t - b.t; });
+                  syncedLyrics = { kind: 'synced', lines: lines, source: '埋め込み' };
+                }
+              }
+            } else if (id === 'TIT2' || id === 'TT2' || id === 'TPE1' || id === 'TP1' ||
+                       id === 'TPE2' || id === 'TALB' || id === 'TAL') {
+              var value = decodeTagText(data.subarray(1), data[0]).split('\0')[0].trim();
+              if (!value) continue;
+              if (id === 'TIT2' || id === 'TT2') meta.title = value;
+              else if (id === 'TALB' || id === 'TAL') meta.album = value;
+              else if (!meta.artist || id === 'TPE1' || id === 'TP1') meta.artist = value;
+            }
+          }
+          meta.lyrics = syncedLyrics || plainLyrics;
+          return meta;
+        }
+        function parseMp4(bytes) {
+          if (bytes.length < 12) return null;
+          var meta = { title: '', artist: '', album: '', cover: null, lyrics: null };
+          var view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+          function boxType(off) {
+            return new TextDecoder('windows-1252').decode(bytes.subarray(off, off + 4));
+          }
+          function readDataValue(start, end) {
+            // 'data' atom payload: 4 bytes type flags + 4 bytes locale + value
+            if (end - start < 8) return null;
+            var typeFlag = view.getUint32(start);
+            return { typeFlag: typeFlag, value: bytes.subarray(start + 8, end) };
+          }
+          function handleIlst(start, end) {
+            var pos = start;
+            while (pos + 8 <= end) {
+              var size = view.getUint32(pos);
+              var type = boxType(pos + 4);
+              var header = 8;
+              if (size === 1) { size = view.getUint32(pos + 12); header = 16; }
+              if (size === 0) size = end - pos;
+              if (size < header || pos + size > end + 8) break;
+              var itemEnd = Math.min(end, pos + size);
+              var child = pos + header;
+              while (child + 8 <= itemEnd) {
+                var csize = view.getUint32(child);
+                var ctype = boxType(child + 4);
+                var cheader = 8;
+                if (csize === 1) { csize = view.getUint32(child + 12); cheader = 16; }
+                if (csize === 0) csize = itemEnd - child;
+                if (csize < cheader) break;
+                if (ctype === 'data') {
+                  var dv = readDataValue(child + cheader, Math.min(itemEnd, child + csize));
+                  if (dv) {
+                    if (type === 'covr') {
+                      if (dv.value.length >= 32 && (!meta.cover || dv.value.length > meta.cover.bytes.length)) {
+                        meta.cover = {
+                          bytes: dv.value.slice(),
+                          mime: guessImageMime(dv.value, dv.typeFlag === 14 ? 'image/png' : 'image/jpeg'),
+                          picType: 3
+                        };
+                      }
+                    } else {
+                      var text = decodeTagText(dv.value, dv.typeFlag === 2 ? 1 : 3).split('\0')[0].trim();
+                      if (text) {
+                        if (type === '©nam') meta.title = text;
+                        else if (type === '©ART' || type === 'aART') { if (!meta.artist || type === '©ART') meta.artist = text; }
+                        else if (type === '©alb') meta.album = text;
+                        else if (type === '©lyr') meta.lyrics = lyricsFromText(text, '埋め込み');
+                      }
+                    }
+                  }
+                }
+                child += csize;
+              }
+              pos += size;
+            }
+          }
+          function walk(start, end, depth) {
+            if (depth > 8) return;
+            var pos = start;
+            while (pos + 8 <= end) {
+              var size = view.getUint32(pos);
+              var type = boxType(pos + 4);
+              var header = 8;
+              if (size === 1) { size = view.getUint32(pos + 12); header = 16; }
+              if (size === 0) size = end - pos;
+              if (size < header || pos + size > end + 8) break;
+              var boxEnd = Math.min(end, pos + size);
+              if (type === 'ilst') handleIlst(pos + header, boxEnd);
+              else if (type === 'meta') walk(pos + header + 4, boxEnd, depth + 1);
+              else if (type === 'moov' || type === 'udta' || type === 'trak' ||
+                       type === 'mdia' || type === 'minf' || type === 'stbl') {
+                walk(pos + header, boxEnd, depth + 1);
+              }
+              pos += size;
+            }
+          }
+          walk(0, bytes.length, 0);
+          if (!meta.title && !meta.artist && !meta.album && !meta.cover && !meta.lyrics) return null;
+          return meta;
+        }
+        async function parseEmbeddedMetadata(file) {
+          var empty = { title: '', artist: '', album: '', coverBlob: null, coverMime: '', lyrics: null };
+          if (!file || !file.size) return empty;
+          try {
+            var readSize = file.size <= 80 * 1024 * 1024 ? file.size : 16 * 1024 * 1024;
+            var buf = await file.slice(0, readSize).arrayBuffer();
+            var bytes = new Uint8Array(buf);
+            var meta = null;
+            if (bytes.length >= 3 && bytes[0] === 0x49 && bytes[1] === 0x44 && bytes[2] === 0x33) {
+              meta = parseId3(bytes);
+            } else if (bytes.length >= 8 &&
+                       new TextDecoder('windows-1252').decode(bytes.subarray(4, 8)) === 'ftyp') {
+              meta = parseMp4(bytes);
+            }
+            if (!meta) return empty;
+            return {
+              title: meta.title || '',
+              artist: meta.artist || '',
+              album: meta.album || '',
+              coverBlob: meta.cover ? new Blob([meta.cover.bytes], { type: meta.cover.mime }) : null,
+              coverMime: meta.cover ? meta.cover.mime : '',
+              lyrics: meta.lyrics || null
+            };
+          } catch (e) {
+            return empty;
+          }
+        }
+        function utf16leBytes(str, withBom) {
+          var out = [];
+          if (withBom) out.push(0xff, 0xfe);
+          for (var i = 0; i < str.length; i++) {
+            var c = str.charCodeAt(i);
+            out.push(c & 0xff, (c >> 8) & 0xff);
+          }
+          return new Uint8Array(out);
+        }
+        function id3Frame(id, payload) {
+          var out = new Uint8Array(10 + payload.length);
+          for (var i = 0; i < 4; i++) out[i] = id.charCodeAt(i);
+          out[4] = (payload.length >> 24) & 0xff;
+          out[5] = (payload.length >> 16) & 0xff;
+          out[6] = (payload.length >> 8) & 0xff;
+          out[7] = payload.length & 0xff;
+          out.set(payload, 10);
+          return out;
+        }
+        function joinBytes(parts) {
+          var total = 0;
+          parts.forEach(function (p) { total += p.length; });
+          var out = new Uint8Array(total);
+          var pos = 0;
+          parts.forEach(function (p) { out.set(p, pos); pos += p.length; });
+          return out;
+        }
+        async function buildId3Tag(info) {
+          var frames = [];
+          function textFrame(id, value) {
+            if (!value) return;
+            frames.push(id3Frame(id, joinBytes([
+              new Uint8Array([1]), utf16leBytes(value, true), new Uint8Array([0, 0])
+            ])));
+          }
+          textFrame('TIT2', info.title);
+          textFrame('TPE1', info.artist);
+          textFrame('TALB', info.album);
+          if (info.lyricsText) {
+            frames.push(id3Frame('USLT', joinBytes([
+              new Uint8Array([1, 0x6a, 0x70, 0x6e, 0, 0]), // UTF-16, "jpn", empty descriptor
+              utf16leBytes(info.lyricsText, true), new Uint8Array([0, 0])
+            ])));
+          }
+          if (info.coverBlob) {
+            try {
+              var img = new Uint8Array(await info.coverBlob.arrayBuffer());
+              var mime = info.coverMime || info.coverBlob.type || 'image/jpeg';
+              var mimeBytes = [];
+              for (var i = 0; i < mime.length; i++) mimeBytes.push(mime.charCodeAt(i) & 0x7f);
+              frames.push(id3Frame('APIC', joinBytes([
+                new Uint8Array([0]), new Uint8Array(mimeBytes), new Uint8Array([0, 3, 0]), img
+              ])));
+            } catch (e) { /* cover is optional */ }
+          }
+          if (!frames.length) return null;
+          var body = joinBytes(frames);
+          var header = new Uint8Array([
+            0x49, 0x44, 0x33, 3, 0, 0,
+            (body.length >> 21) & 0x7f, (body.length >> 14) & 0x7f,
+            (body.length >> 7) & 0x7f, body.length & 0x7f
+          ]);
+          return joinBytes([header, body]);
+        }
+        /* META-PARSER-END */
+
+        function trackTitle(t) { return (t && t.title) || stripExt(t ? t.name : ''); }
+        function applyMetadata(track, meta) {
+          track.title = meta.title || '';
+          track.artist = meta.artist || '';
+          track.album = meta.album || '';
+          track.lyrics = meta.lyrics || null;
+          track.coverBlob = meta.coverBlob || null;
+          track.coverMime = meta.coverMime || '';
+          if (track.coverUrl) URL.revokeObjectURL(track.coverUrl);
+          track.coverUrl = track.coverBlob ? URL.createObjectURL(track.coverBlob) : '';
+          track.lyricsVersion = (track.lyricsVersion || 0) + 1;
+        }
 
         /* ---------- on-device persistence (IndexedDB) ----------
            Track files are stored as blobs in this browser on this device
@@ -530,6 +1106,31 @@
         function currentOrder() {
           return state.tracks.map(function (t) { return t.id; });
         }
+        function trackRecord(t) {
+          return {
+            id: t.id,
+            name: t.name,
+            blob: t.file,
+            type: (t.file && t.file.type) || '',
+            meta: t.metaReady ? {
+              title: t.title || '',
+              artist: t.artist || '',
+              album: t.album || '',
+              lyrics: t.lyrics || null,
+              coverMime: t.coverMime || ''
+            } : null,
+            coverBlob: t.coverBlob || null
+          };
+        }
+        async function persistMeta(track) {
+          var db = await openDB();
+          if (!db) return;
+          try {
+            var tx = db.transaction('tracks', 'readwrite');
+            tx.objectStore('tracks').put(trackRecord(track));
+            await idbDone(tx);
+          } catch (e) {}
+        }
         async function persistAdded(newTracks) {
           var db = await openDB();
           if (!db) return;
@@ -537,7 +1138,7 @@
             var tx = db.transaction(['tracks', 'meta'], 'readwrite');
             var store = tx.objectStore('tracks');
             newTracks.forEach(function (t) {
-              store.put({ id: t.id, name: t.name, blob: t.file, type: (t.file && t.file.type) || '' });
+              store.put(trackRecord(t));
             });
             tx.objectStore('meta').put({ key: 'order', ids: currentOrder() });
             await idbDone(tx);
@@ -613,7 +1214,10 @@
               file: r.blob,
               url: URL.createObjectURL(r.blob),
               duration: null,
-              decodeError: false
+              decodeError: false,
+              title: '', artist: '', album: '',
+              lyrics: null, coverBlob: null, coverMime: '', coverUrl: '',
+              metaReady: false, lyricsVersion: 0
             };
             state.tracks.push(track);
             probeDuration(track).then(function (d) {
@@ -621,11 +1225,30 @@
               renderTracks();
               renderMeta();
             });
+            if (r.meta) {
+              applyMetadata(track, {
+                title: r.meta.title, artist: r.meta.artist, album: r.meta.album,
+                lyrics: r.meta.lyrics, coverBlob: r.coverBlob || null,
+                coverMime: r.meta.coverMime || (r.coverBlob && r.coverBlob.type) || ''
+              });
+              track.metaReady = true;
+            } else {
+              // Tracks saved by older versions have no metadata yet: read the
+              // embedded cover/lyrics now and store them for next time.
+              parseEmbeddedMetadata(track.file).then(function (meta) {
+                applyMetadata(track, meta);
+                track.metaReady = true;
+                persistMeta(track);
+                renderTracks();
+                updateNowPlaying();
+              });
+            }
           });
           if (state.tracks.length) {
             renderTracks();
             renderMeta();
             updateBuildButton();
+            updateNowPlaying();
             setStatus('保存されていた曲リストを復元しました（' + state.tracks.length + '曲）。');
           }
         }
@@ -642,21 +1265,87 @@
           });
         }
 
+        function newTrack(file) {
+          return {
+            id: ++uid,
+            name: file.name,
+            file: file,
+            url: URL.createObjectURL(file),
+            duration: null,
+            decodeError: false,
+            title: '', artist: '', album: '',
+            lyrics: null, coverBlob: null, coverMime: '', coverUrl: '',
+            metaReady: false, lyricsVersion: 0
+          };
+        }
+
+        function loadTrackMetadata(track) {
+          parseEmbeddedMetadata(track.file).then(function (meta) {
+            // Keep lyrics the user attached by hand while parsing was running.
+            if (track.lyrics && track.lyrics.source !== '埋め込み') meta.lyrics = track.lyrics;
+            applyMetadata(track, meta);
+            track.metaReady = true;
+            persistMeta(track);
+            renderTracks();
+            updateNowPlaying();
+          });
+        }
+
+        async function attachLyricsFile(file, preferredTrack) {
+          var text = '';
+          try { text = await file.text(); } catch (e) { text = ''; }
+          var lyrics = lyricsFromText(text, 'ファイル');
+          if (!lyrics) {
+            setStatus('「' + file.name + '」から歌詞を読み取れませんでした。', true);
+            return false;
+          }
+          var target = preferredTrack || null;
+          if (!target) {
+            var base = stripExt(file.name).toLowerCase();
+            for (var i = state.tracks.length - 1; i >= 0; i--) {
+              var t = state.tracks[i];
+              if (stripExt(t.name).toLowerCase() === base ||
+                  (t.title && t.title.toLowerCase() === base)) { target = t; break; }
+            }
+          }
+          if (!target && state.tracks.length === 1) target = state.tracks[0];
+          if (!target) {
+            setStatus('歌詞ファイル「' + file.name + '」と同じ名前の曲が見つかりませんでした。曲と歌詞ファイルの名前をそろえるか、曲を選んで「歌詞ファイル」から読み込んでください。', true);
+            return false;
+          }
+          setTrackLyrics(target, lyrics);
+          setStatus('「' + trackTitle(target) + '」に歌詞を付けました' +
+            (lyrics.kind === 'synced' ? '（時刻付き・同期表示）' : '') + '。');
+          return true;
+        }
+
+        function setTrackLyrics(track, lyrics) {
+          track.lyrics = lyrics;
+          track.lyricsVersion = (track.lyricsVersion || 0) + 1;
+          if (state.merged) {
+            state.merged.chapters.forEach(function (ch) {
+              if (ch.trackId === track.id) {
+                ch.lyrics = lyrics;
+                ch.lyricsVersion = track.lyricsVersion;
+              }
+            });
+          }
+          persistMeta(track);
+          renderTracks();
+          state.nowKey = '';
+          updateNowPlaying();
+        }
+
         function addFiles(fileList) {
           var files = Array.prototype.slice.call(fileList || []);
           if (!files.length) return;
           var added = 0;
           var addedTracks = [];
+          var lyricFiles = [];
           files.forEach(function (f) {
+            if (/\.(lrc|txt)$/i.test(f.name)) { lyricFiles.push(f); return; }
             if (f.type && f.type.indexOf('audio') !== 0 && !/\.(mp3|m4a|wav|aac|ogg|flac|opus|mp4)$/i.test(f.name)) return;
-            var track = {
-              id: ++uid,
-              name: f.name,
-              file: f,
-              url: URL.createObjectURL(f),
-              duration: null,
-              decodeError: false
-            };
+            var track = newTrack(f);
             state.tracks.push(track);
             addedTracks.push(track);
             added++;
@@ -665,23 +1354,29 @@
               renderTracks();
               renderMeta();
             });
+            loadTrackMetadata(track);
           });
           if (added) {
             persistAdded(addedTracks);
             markStale();
-            setStatus(added + '曲を追加しました。');
-          } else {
+            setStatus(added + '曲を追加しました。ジャケット画像と歌詞を読み取っています…');
+          }
+          lyricFiles.forEach(function (f) { attachLyricsFile(f, null); });
+          if (!added && !lyricFiles.length) {
             setStatus('音声ファイルが見つかりませんでした。', true);
           }
           renderTracks();
           renderMeta();
           updateBuildButton();
+          updateNowPlaying();
         }
 
         function removeTrack(i) {
           var t = state.tracks[i];
           if (!t) return;
           URL.revokeObjectURL(t.url);
+          if (t.coverUrl) URL.revokeObjectURL(t.coverUrl);
+          if (state.previewId === t.id) state.previewId = null;
           state.tracks.splice(i, 1);
           persistRemoved(t.id);
           if (state.current === i) {
@@ -714,9 +1409,13 @@
         }
 
         function clearTracks() {
-          state.tracks.forEach(function (t) { URL.revokeObjectURL(t.url); });
+          state.tracks.forEach(function (t) {
+            URL.revokeObjectURL(t.url);
+            if (t.coverUrl) URL.revokeObjectURL(t.coverUrl);
+          });
           state.tracks = [];
           state.current = -1;
+          state.previewId = null;
           persistCleared();
           audio.pause();
           audio.removeAttribute('src');
@@ -753,15 +1452,34 @@
             if (state.mode === 'list' && state.current === i) li.className = 'playing';
             if (t.decodeError) li.className += ' error';
 
+            var thumb = document.createElement('span');
+            thumb.className = 't-thumb';
+            thumb.setAttribute('aria-hidden', 'true');
+            if (t.coverUrl) {
+              var thumbImg = document.createElement('img');
+              thumbImg.src = t.coverUrl;
+              thumbImg.alt = '';
+              thumb.appendChild(thumbImg);
+            } else {
+              thumb.textContent = '♪';
+            }
+            li.appendChild(thumb);
+
             var main = document.createElement('button');
             main.type = 'button';
             main.className = 't-main';
+            main.title = t.name;
             var nm = document.createElement('span');
             nm.className = 't-name';
-            nm.textContent = (i + 1) + '. ' + t.name;
+            nm.textContent = (i + 1) + '. ' + trackTitle(t);
             var sub = document.createElement('span');
             sub.className = 't-sub';
-            sub.textContent = t.duration != null ? fmt(t.duration) : '長さを取得中…';
+            var subParts = [];
+            if (t.artist) subParts.push(t.artist);
+            subParts.push(t.duration != null ? fmt(t.duration) : '長さを取得中…');
+            if (t.lyrics) subParts.push(t.lyrics.kind === 'synced' ? '歌詞（同期）' : '歌詞あり');
+            if (t.coverUrl) subParts.push('ジャケットあり');
+            sub.textContent = subParts.join(' ・ ');
             if (t.decodeError) {
               var er = document.createElement('span');
               er.className = 'err';
@@ -839,13 +1557,14 @@
           var t = state.tracks[i];
           if (!t) return;
           state.current = i;
+          state.previewId = t.id;
           audio.src = t.url;          // same single element, reused — never rebuilt
           audio.preload = 'auto';
           audio.playbackRate = parseFloat(els.speed.value);
           if (autoplay) playAudio();
           renderTracks();
           updateNowPlaying();
-          setMediaMetadata(stripExt(t.name), '通常再生');
+          setMediaMetadata(trackTitle(t), t.album || '通常再生', t.artist, t.coverUrl, t.coverMime);
         }
 
         function nextIndex(fromEnded) {
@@ -979,6 +1698,23 @@
           return out;
         }
 
+        function chapterFor(track, start, duration) {
+          return {
+            name: track.name,
+            trackId: track.id,
+            title: track.title || '',
+            artist: track.artist || '',
+            album: track.album || '',
+            lyrics: track.lyrics || null,
+            lyricsVersion: track.lyricsVersion || 0,
+            coverBlob: track.coverBlob || null,
+            coverMime: track.coverMime || '',
+            coverUrl: track.coverBlob ? URL.createObjectURL(track.coverBlob) : '',
+            start: start,
+            end: start + duration
+          };
+        }
+
         async function buildMerged() {
           if (state.building || !state.tracks.length) return;
           state.building = true;
@@ -1013,6 +1749,7 @@
           var blob = null;
           var filename = 'merged.mp3';
           var mime = 'audio/mpeg';
+          var embeddedTag = false;
 
           try {
             if (useMp3) {
@@ -1039,7 +1776,7 @@
                     await new Promise(function (r) { setTimeout(r, 0); });
                   }
                 }
-                chapters.push({ name: t.name, start: offset, end: offset + buf.duration });
+                chapters.push(chapterFor(t, offset, buf.duration));
                 offset += buf.duration;
                 okCount++;
                 buf = null;
@@ -1047,7 +1784,31 @@
               }
               var flushed = enc.flush();
               if (flushed.length) mp3Parts.push(new Uint8Array(flushed));
-              if (okCount) blob = new Blob(mp3Parts, { type: 'audio/mpeg' });
+              if (okCount) {
+                // Carry the jacket and lyrics into the merged file itself, so
+                // other players show them too (first cover found wins).
+                var coverChapter = null;
+                var lyricSections = [];
+                chapters.forEach(function (ch) {
+                  if (!coverChapter && ch.coverBlob) coverChapter = ch;
+                  var plain = lyricsToPlainText(ch.lyrics);
+                  if (plain) lyricSections.push('【' + (ch.title || stripExt(ch.name)) + '】\n' + plain);
+                });
+                var firstTitle = chapters[0].title || stripExt(chapters[0].name);
+                var tag = await buildId3Tag({
+                  title: chapters.length > 1 ? firstTitle + ' ほか' + (chapters.length - 1) + '曲（1本化）' : firstTitle,
+                  artist: chapters[0].artist || '',
+                  album: 'MP3プレイヤー 1本化',
+                  coverBlob: coverChapter ? coverChapter.coverBlob : null,
+                  coverMime: coverChapter ? coverChapter.coverMime : '',
+                  lyricsText: lyricSections.join('\n\n')
+                });
+                if (tag) {
+                  mp3Parts.unshift(tag);
+                  embeddedTag = !!(coverChapter || lyricSections.length);
+                }
+                blob = new Blob(mp3Parts, { type: 'audio/mpeg' });
+              }
             } else {
               var targetRate = 22050;
               var wavParts = [];
@@ -1065,7 +1826,7 @@
                 var mono = resampleMono(bk, targetRate);
                 wavParts.push(mono.buffer);
                 totalFrames += mono.length;
-                chapters.push({ name: tk.name, start: offset, end: offset + bk.duration });
+                chapters.push(chapterFor(tk, offset, bk.duration));
                 offset += bk.duration;
                 okCount++;
                 bk = null;
@@ -1098,7 +1859,12 @@
             return;
           }
 
-          if (state.merged) URL.revokeObjectURL(state.merged.url);
+          if (state.merged) {
+            URL.revokeObjectURL(state.merged.url);
+            state.merged.chapters.forEach(function (ch) {
+              if (ch.coverUrl) URL.revokeObjectURL(ch.coverUrl);
+            });
+          }
           state.merged = {
             url: URL.createObjectURL(blob),
             blob: blob,
@@ -1122,6 +1888,7 @@
           els.mergedStats.appendChild(okSpan);
           els.mergedStats.appendChild(document.createTextNode(
             ' 全' + chapters.length + '曲 ・ 合計 ' + fmt(offset) + ' ・ ' + fmtBytes(blob.size) +
+            (embeddedTag ? ' ・ ジャケットと歌詞もファイルに埋め込み済み' : '') +
             (failCount ? '（' + failCount + '曲は読み込めなかったため除きました）' : '')
           ));
           renderChapters();
@@ -1166,12 +1933,25 @@
             li.dataset.idx = i;
             var b = document.createElement('button');
             b.type = 'button';
+            var thumb = document.createElement('span');
+            thumb.className = 'ch-thumb';
+            thumb.setAttribute('aria-hidden', 'true');
+            if (ch.coverUrl) {
+              var thumbImg = document.createElement('img');
+              thumbImg.src = ch.coverUrl;
+              thumbImg.alt = '';
+              thumb.appendChild(thumbImg);
+            } else {
+              thumb.textContent = '♪';
+            }
             var tm = document.createElement('span');
             tm.className = 'ch-time';
             tm.textContent = fmt(ch.start);
             var nm = document.createElement('span');
             nm.className = 'ch-name';
-            nm.textContent = (i + 1) + '. ' + ch.name;
+            nm.textContent = (i + 1) + '. ' + (ch.title || stripExt(ch.name)) +
+              (ch.artist ? ' — ' + ch.artist : '') + (ch.lyrics ? ' ・歌詞' : '');
+            b.appendChild(thumb);
             b.appendChild(tm);
             b.appendChild(nm);
             b.addEventListener('click', function () { seekChapter(i, true); });
@@ -1221,15 +2001,245 @@
           }
         }
 
-        function setMediaMetadata(title, album) {
+        function setMediaMetadata(title, album, artist, coverUrl, coverMime) {
           if (!('mediaSession' in navigator)) return;
+          var key = [title, album, artist, coverUrl].join('|');
+          if (key === state.mediaKey) return;
+          state.mediaKey = key;
           try {
-            navigator.mediaSession.metadata = new MediaMetadata({
+            var metadata = {
               title: title,
-              artist: 'MP3プレイヤー',
+              artist: artist || 'MP3プレイヤー',
               album: album
-            });
+            };
+            if (coverUrl) {
+              metadata.artwork = [{
+                src: coverUrl,
+                sizes: '512x512',
+                type: coverMime || 'image/jpeg'
+              }];
+            }
+            navigator.mediaSession.metadata = new MediaMetadata(metadata);
           } catch (e) {}
+        }
+
+        /* ---------- cover art + lyrics panel (ver.3) ---------- */
+
+        function findTrackById(id) {
+          for (var i = 0; i < state.tracks.length; i++) {
+            if (state.tracks[i].id === id) return state.tracks[i];
+          }
+          return null;
+        }
+
+        // What the cover/lyrics panel should show right now.
+        function displayedInfo() {
+          if (state.mode === 'merge' && state.merged &&
+              (!state.mergedStale || !audio.paused || state.previewId == null)) {
+            var ci = currentChapter();
+            var ch = state.merged.chapters[ci];
+            if (ch) {
+              var track = findTrackById(ch.trackId);
+              return {
+                key: 'chapter:' + ci + ':' + ch.trackId,
+                title: ch.title || stripExt(ch.name),
+                artist: ch.artist || '',
+                album: ch.album || '',
+                coverUrl: (track && track.coverUrl) || ch.coverUrl || '',
+                coverMime: ch.coverMime || '',
+                lyrics: track ? track.lyrics : ch.lyrics,
+                lyricsVersion: track ? track.lyricsVersion : ch.lyricsVersion,
+                track: track,
+                chapter: ch,
+                chapterIndex: ci,
+                localTime: Math.max(0, (audio.currentTime || 0) - ch.start)
+              };
+            }
+          }
+          var t = null;
+          if (state.mode === 'list' && state.current >= 0) t = state.tracks[state.current];
+          if (!t && state.previewId != null) t = findTrackById(state.previewId);
+          if (!t) t = state.tracks[0] || null;
+          if (!t) return null;
+          var isLoaded = state.mode === 'list' && state.tracks[state.current] === t;
+          return {
+            key: 'track:' + t.id,
+            title: trackTitle(t),
+            artist: t.artist || '',
+            album: t.album || '',
+            coverUrl: t.coverUrl || '',
+            coverMime: t.coverMime || '',
+            lyrics: t.lyrics,
+            lyricsVersion: t.lyricsVersion,
+            track: t,
+            chapter: null,
+            chapterIndex: -1,
+            localTime: isLoaded ? (audio.currentTime || 0) : 0
+          };
+        }
+
+        function seekToLyricTime(seconds) {
+          var info = displayedInfo();
+          if (!info) return;
+          if (state.mode === 'merge' && info.chapter) {
+            if (!audio.src || audio.currentSrc !== state.merged.url) loadMerged(false);
+            audio.currentTime = info.chapter.start + seconds + 0.02;
+            playAudio();
+          } else if (info.track) {
+            var idx = state.tracks.indexOf(info.track);
+            if (state.current !== idx || !audio.src) {
+              loadTrack(idx, false);
+              var seekWhenReady = function () {
+                audio.currentTime = seconds + 0.02;
+                audio.removeEventListener('loadedmetadata', seekWhenReady);
+              };
+              audio.addEventListener('loadedmetadata', seekWhenReady);
+            } else {
+              audio.currentTime = seconds + 0.02;
+            }
+            playAudio();
+          }
+          updateNowPlaying();
+        }
+
+        function renderNowPanel() {
+          var info = displayedInfo();
+          var hasTrack = !!info;
+          els.btnLyricsToggle.disabled = !hasTrack;
+          els.btnLyricsFile.disabled = !hasTrack;
+          els.btnLyricsEdit.disabled = !hasTrack;
+          els.lyricsBox.style.display = state.lyricsOpen ? 'block' : 'none';
+          els.btnLyricsToggle.textContent = state.lyricsOpen ? '歌詞を隠す' : '歌詞を表示';
+          els.btnLyricsToggle.setAttribute('aria-pressed', state.lyricsOpen ? 'true' : 'false');
+
+          // Player-bar thumbnail follows the panel.
+          var thumbUrl = info ? info.coverUrl : '';
+          if (els.npThumb.dataset.url !== thumbUrl) {
+            els.npThumb.dataset.url = thumbUrl;
+            els.npThumb.innerHTML = '';
+            if (thumbUrl) {
+              var barImg = document.createElement('img');
+              barImg.src = thumbUrl;
+              barImg.alt = '';
+              els.npThumb.appendChild(barImg);
+            } else {
+              els.npThumb.textContent = '♪';
+            }
+          }
+
+          var playing = !audio.paused && !!audio.src;
+          els.nowKicker.textContent = !hasTrack ? '再生中の曲'
+            : playing ? '再生中'
+            : (audio.src ? '一時停止中' : '選択中の曲');
+
+          var key = info
+            ? [info.key, info.title, info.artist, info.album, info.coverUrl,
+               info.lyricsVersion, info.lyrics ? info.lyrics.kind : ''].join('|')
+            : 'empty';
+          if (key === state.nowKey) { syncLyrics(false); return; }
+          state.nowKey = key;
+          state.activeLyric = -1;
+
+          if (!info) {
+            els.coverImg.hidden = true;
+            els.coverImg.removeAttribute('src');
+            els.coverPlaceholder.style.display = 'flex';
+            els.coverPlaceholderText.textContent = 'ジャケットなし';
+            els.nowTitle.textContent = '曲が選択されていません';
+            els.nowArtist.textContent = '曲を追加すると、埋め込まれたジャケット画像と歌詞がここに表示されます。';
+            els.nowBadges.innerHTML = '';
+            els.lyricsBox.innerHTML = '';
+            var emptyNote = document.createElement('p');
+            emptyNote.className = 'lyric-empty';
+            emptyNote.textContent = 'まだ曲がありません。下の「曲を追加する」から選んでください。';
+            els.lyricsBox.appendChild(emptyNote);
+            return;
+          }
+
+          if (info.coverUrl) {
+            els.coverImg.src = info.coverUrl;
+            els.coverImg.alt = '「' + info.title + '」のジャケット画像';
+            els.coverImg.hidden = false;
+            els.coverPlaceholder.style.display = 'none';
+          } else {
+            els.coverImg.hidden = true;
+            els.coverImg.removeAttribute('src');
+            els.coverPlaceholder.style.display = 'flex';
+            els.coverPlaceholderText.textContent = 'ジャケットなし';
+          }
+          els.nowTitle.textContent = info.title;
+          var artistLine = [info.artist, info.album].filter(Boolean).join(' ・ ');
+          els.nowArtist.textContent = artistLine || 'アーティスト情報なし';
+
+          els.nowBadges.innerHTML = '';
+          function chip(text, plain) {
+            var s = document.createElement('span');
+            s.className = 'badge-chip' + (plain ? ' plain' : '');
+            s.textContent = text;
+            els.nowBadges.appendChild(s);
+          }
+          if (info.coverUrl) chip('ジャケット表示中');
+          if (info.lyrics) {
+            chip(info.lyrics.kind === 'synced' ? '歌詞（同期表示）' : '歌詞あり');
+            if (info.lyrics.source) chip('歌詞：' + info.lyrics.source, true);
+          } else {
+            chip('歌詞なし', true);
+          }
+          if (info.chapter) chip('チャプター ' + (info.chapterIndex + 1) + ' / ' + state.merged.chapters.length, true);
+
+          els.lyricsBox.innerHTML = '';
+          if (!info.lyrics) {
+            var note = document.createElement('p');
+            note.className = 'lyric-empty';
+            note.textContent = 'この曲には歌詞が入っていませんでした。MP3に歌詞が埋め込まれていれば自動で表示されます。「歌詞ファイル」から .lrc / .txt を読み込むか、「歌詞を編集」で貼り付けることもできます。';
+            els.lyricsBox.appendChild(note);
+          } else if (info.lyrics.kind === 'synced') {
+            info.lyrics.lines.forEach(function (line, i) {
+              var b = document.createElement('button');
+              b.type = 'button';
+              b.className = 'lyric-line';
+              b.dataset.idx = i;
+              b.textContent = line.text || '♪';
+              b.title = fmt(line.t) + ' から再生';
+              b.addEventListener('click', function () { seekToLyricTime(line.t); });
+              els.lyricsBox.appendChild(b);
+            });
+          } else {
+            var plain = document.createElement('div');
+            plain.className = 'lyric-plain';
+            plain.textContent = info.lyrics.text;
+            els.lyricsBox.appendChild(plain);
+          }
+          els.lyricsBox.scrollTop = 0;
+          syncLyrics(true);
+        }
+
+        function syncLyrics(force) {
+          if (!state.lyricsOpen) return;
+          var info = displayedInfo();
+          if (!info || !info.lyrics || info.lyrics.kind !== 'synced') return;
+          var lines = info.lyrics.lines;
+          var active = -1;
+          for (var i = lines.length - 1; i >= 0; i--) {
+            if (info.localTime >= lines[i].t) { active = i; break; }
+          }
+          if (active === state.activeLyric && !force) return;
+          state.activeLyric = active;
+          var children = els.lyricsBox.children;
+          for (var j = 0; j < children.length; j++) {
+            children[j].classList.toggle('active', j === active);
+          }
+          if (active >= 0 && children[active]) {
+            var el = children[active];
+            var target = el.offsetTop - els.lyricsBox.clientHeight / 2 + el.offsetHeight / 2;
+            var reduceMotion = window.matchMedia &&
+              window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            try {
+              els.lyricsBox.scrollTo({ top: Math.max(0, target), behavior: reduceMotion || force ? 'auto' : 'smooth' });
+            } catch (e) {
+              els.lyricsBox.scrollTop = Math.max(0, target);
+            }
+          }
         }
 
         function updatePositionState() {
@@ -1252,16 +2262,17 @@
             if (state.merged) {
               var ci = currentChapter();
               var ch = state.merged.chapters[ci];
-              title = ch ? stripExt(ch.name) : '1本化プレイリスト';
+              title = ch ? (ch.title || stripExt(ch.name)) : '1本化プレイリスト';
               count = ch ? 'チャプター ' + (ci + 1) + ' / ' + state.merged.chapters.length : '';
-              setMediaMetadata(ch ? stripExt(ch.name) : '1本化プレイリスト', '1本化モード');
+              setMediaMetadata(title, (ch && ch.album) || '1本化モード',
+                ch ? ch.artist : '', ch ? ch.coverUrl : '', ch ? ch.coverMime : '');
             } else {
               title = '1本化はまだ作成されていません';
             }
           } else {
             var t = state.tracks[state.current];
             if (t) {
-              title = stripExt(t.name);
+              title = trackTitle(t);
               count = (state.current + 1) + ' / ' + state.tracks.length;
             } else if (state.tracks.length) {
               title = '曲を選んでください';
@@ -1283,17 +2294,22 @@
               li.classList.toggle('current', i === cur);
             });
           }
+          renderNowPanel();
         }
 
         function onTrackTap(i) {
+          var t = state.tracks[i];
+          if (t) state.previewId = t.id;
           if (state.mode === 'list') {
             loadTrack(i, true);
           } else if (state.merged && !state.mergedStale) {
             seekChapter(i, true);
           } else if (state.merged && state.mergedStale) {
+            updateNowPlaying();
             setStatus('曲リストが作成時と変わっているため、チャプター位置がずれます。先に1本化を作り直してください。', true);
           } else {
-            setStatus('まず「1本化を作成する」を押してください。', true);
+            updateNowPlaying();
+            setStatus('「' + trackTitle(t) + '」のジャケットと歌詞を表示しています。再生するには、まず「1本化を作成する」を押してください。');
           }
         }
 
@@ -1395,6 +2411,7 @@
             els.timeCur.textContent = fmt(audio.currentTime);
           }
           if (state.mode === 'merge') updateNowPlaying();
+          else syncLyrics(false);
           updatePositionState();
         });
 
@@ -1406,6 +2423,7 @@
           audio.currentTime = parseFloat(els.seek.value);
           state.seeking = false;
           if (state.mode === 'merge') updateNowPlaying();
+          else syncLyrics(true);
         });
 
         /* ---------- media session handlers ---------- */
@@ -1459,6 +2477,65 @@
         els.speed.addEventListener('change', function () {
           audio.playbackRate = parseFloat(els.speed.value);
           updatePositionState();
+        });
+
+        /* ---------- lyrics panel wiring (ver.3) ---------- */
+        els.btnLyricsToggle.addEventListener('click', function () {
+          state.lyricsOpen = !state.lyricsOpen;
+          renderNowPanel();
+          if (state.lyricsOpen) syncLyrics(true);
+        });
+        els.btnLyricsFile.addEventListener('click', function () {
+          els.lyricsInput.click();
+        });
+        els.lyricsInput.addEventListener('change', function () {
+          var file = els.lyricsInput.files && els.lyricsInput.files[0];
+          els.lyricsInput.value = '';
+          if (!file) return;
+          var info = displayedInfo();
+          attachLyricsFile(file, info ? info.track : null);
+        });
+        els.btnLyricsEdit.addEventListener('click', function () {
+          var info = displayedInfo();
+          if (!info) return;
+          var text = '';
+          if (info.lyrics && info.lyrics.kind === 'synced') {
+            text = info.lyrics.lines.map(function (l) {
+              var m = Math.floor(l.t / 60);
+              var s = l.t - m * 60;
+              var ss = (s < 10 ? '0' : '') + s.toFixed(2);
+              return '[' + (m < 10 ? '0' : '') + m + ':' + ss + ']' + l.text;
+            }).join('\n');
+          } else if (info.lyrics) {
+            text = info.lyrics.text || '';
+          }
+          els.lyricsText.value = text;
+          els.lyricsEditorHint.textContent =
+            '「' + info.title + '」の歌詞を編集しています。保存すると、この端末の中に曲と一緒に保存されます。' +
+            '[00:12.34] のような時刻付き（LRC形式）なら再生に合わせて行が光ります。空にして保存すると歌詞を消します。';
+          els.lyricsEditor.hidden = false;
+          els.lyricsText.focus();
+        });
+        els.btnLyricsCancel.addEventListener('click', function () {
+          els.lyricsEditor.hidden = true;
+        });
+        els.btnLyricsSave.addEventListener('click', function () {
+          var info = displayedInfo();
+          if (!info) return;
+          var lyrics = lyricsFromText(els.lyricsText.value, '手入力');
+          if (info.track) {
+            setTrackLyrics(info.track, lyrics);
+          } else if (info.chapter) {
+            info.chapter.lyrics = lyrics;
+            info.chapter.lyricsVersion = (info.chapter.lyricsVersion || 0) + 1;
+            state.nowKey = '';
+            updateNowPlaying();
+          }
+          els.lyricsEditor.hidden = true;
+          setStatus(lyrics
+            ? '「' + info.title + '」の歌詞を保存しました' +
+              (lyrics.kind === 'synced' ? '（時刻付き・同期表示）' : '') + '。'
+            : '「' + info.title + '」の歌詞を消しました。');
         });
 
         renderTracks();
